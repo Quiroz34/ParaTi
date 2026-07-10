@@ -68,7 +68,7 @@ public class DoodleMascotView extends View {
             drawCat(canvas);
         }
         canvas.restore();
-        postInvalidateDelayed(32);
+        if (getWindowToken() != null) postInvalidateDelayed(90);
     }
 
     private void drawGroundShadow(Canvas canvas, float t) {

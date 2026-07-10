@@ -107,7 +107,7 @@ public class FloatingHeartsView extends View {
         canvas.drawArc(new RectF(getWidth() * 0.20f, getHeight() * 0.81f, getWidth() * 0.78f, getHeight() * 1.10f), 200, 118, false, paint);
         paint.setAlpha(255);
 
-        postInvalidateDelayed(24);
+        if (getWindowToken() != null) postInvalidateDelayed(80);
     }
 
     private void drawFlower(Canvas canvas, float x, float y, float size, int color) {

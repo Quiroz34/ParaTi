@@ -2,6 +2,7 @@ package com.pregunta.especial;
 
 import android.app.Activity;
 import android.app.AlertDialog;
+import android.annotation.SuppressLint;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
@@ -50,6 +51,8 @@ import java.util.Date;
 import java.util.List;
 import java.util.Locale;
 import java.util.Random;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 import java.text.SimpleDateFormat;
 import java.io.File;
 import java.io.FileOutputStream;
@@ -84,6 +87,7 @@ public class MainActivity extends Activity {
     private static final String KEY_BIRTHDAY_UNLOCKED_DAY = "birthday_unlocked_day";
     private static final String KEY_BIRTHDAY_GATE_DONE = "birthday_gate_done";
     private static final String KEY_MEMORIES = "memories_json";
+    private static final String KEY_MEMORIES_BACKUP = "memories_json_backup";
     private static final String KEY_PARTNER_NAME = "partner_name";
     private static final String KEY_START_AT = "start_at";
     private static final int REQUEST_PICK_PHOTO = 704;
@@ -113,11 +117,18 @@ public class MainActivity extends Activity {
     private UiKit ui;
     private ToneGenerator tone;
     private final List<View> screenHistory = new ArrayList<>();
+    private final ExecutorService photoLoader = Executors.newSingleThreadExecutor();
     private View currentScreen;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        if (android.os.Build.VERSION.SDK_INT >= 33) {
+            getOnBackInvokedDispatcher().registerOnBackInvokedCallback(
+                    android.window.OnBackInvokedDispatcher.PRIORITY_DEFAULT,
+                    this::handleBack
+            );
+        }
         ui = new UiKit(this);
         tone = new ToneGenerator(AudioManager.STREAM_MUSIC, 45);
         if (shouldShowBirthdayGate()) {
@@ -133,6 +144,7 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onDestroy() {
+        photoLoader.shutdownNow();
         if (tone != null) tone.release();
         super.onDestroy();
     }
@@ -146,13 +158,18 @@ public class MainActivity extends Activity {
     }
 
     @Override
+    @SuppressLint("GestureBackNavigation")
     public void onBackPressed() {
+        handleBack();
+    }
+
+    private void handleBack() {
         if (!screenHistory.isEmpty()) {
             currentScreen = screenHistory.remove(screenHistory.size() - 1);
             setContentView(currentScreen);
             return;
         }
-        super.onBackPressed();
+        finish();
     }
 
     private void showIntro() {
@@ -1174,6 +1191,7 @@ public class MainActivity extends Activity {
     }
 
     private LinearLayout memoryCard(JSONObject memory, int index) {
+        final String memoryId = memoryId(memory, index);
         LinearLayout card = new LinearLayout(this);
         card.setOrientation(LinearLayout.VERTICAL);
         card.setPadding(dp(10), dp(10), dp(10), dp(10));
@@ -1193,7 +1211,7 @@ public class MainActivity extends Activity {
         RoundedPhotoView image = new RoundedPhotoView(this);
         image.setScaleType(ImageView.ScaleType.CENTER_CROP);
         File file = new File(memory.optString("path", ""));
-        if (file.exists()) image.setImageURI(Uri.fromFile(file));
+        loadPhotoAsync(image, file, 720, 448);
         photoFrame.addView(image, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         if (memory.optBoolean("favorite", false)) {
             TextView star = text("★", 22, true, Color.rgb(255, 236, 132));
@@ -1218,18 +1236,18 @@ public class MainActivity extends Activity {
         card.addView(actions, matchWrap());
 
         Button favorite = menuButton(memory.optBoolean("favorite", false) ? "Favorita" : "Favorito");
-        favorite.setOnClickListener(v -> toggleMemoryFavorite(index));
+        favorite.setOnClickListener(v -> toggleMemoryFavorite(memoryId));
         actions.addView(favorite, compactButtonParams());
 
         Button edit = menuButton("Nota");
-        edit.setOnClickListener(v -> promptEditMemoryNote(index));
+        edit.setOnClickListener(v -> promptEditMemoryNote(memoryId));
         actions.addView(edit, compactButtonParams());
 
         Button delete = menuButton("Borrar");
-        delete.setOnClickListener(v -> confirmDeleteMemory(index));
+        delete.setOnClickListener(v -> confirmDeleteMemory(memoryId));
         actions.addView(delete, compactButtonParams());
 
-        image.setOnClickListener(v -> showMemoryDetail(memory, index));
+        image.setOnClickListener(v -> showMemoryDetail(memory, memoryId));
         return card;
     }
 
@@ -1255,13 +1273,14 @@ public class MainActivity extends Activity {
             JSONObject memory = new JSONObject();
             long now = System.currentTimeMillis();
             memory.put("path", target.getAbsolutePath());
+            memory.put("id", fileName);
             memory.put("date", formatMemoryDate(now));
             memory.put("dayKey", formatMemoryDayKey(now));
             memory.put("note", note.isEmpty() ? "Un recuerdo bonito." : note);
             memory.put("favorite", false);
             JSONArray memories = memories();
             memories.put(memory);
-            saveMemories(memories);
+            if (!saveMemories(memories)) throw new Exception("Memory metadata save failed");
             feedback(true);
             showAlbumGallery();
         } catch (Exception e) {
@@ -1294,7 +1313,7 @@ public class MainActivity extends Activity {
         }
     }
 
-    private void showMemoryDetail(JSONObject memory, int index) {
+    private void showMemoryDetail(JSONObject memory, String memoryId) {
         LinearLayout content = baseContent();
         content.setGravity(Gravity.CENTER);
 
@@ -1311,7 +1330,7 @@ public class MainActivity extends Activity {
         RoundedPhotoView image = new RoundedPhotoView(this);
         image.setScaleType(ImageView.ScaleType.FIT_CENTER);
         File file = new File(memory.optString("path", ""));
-        if (file.exists()) image.setImageURI(Uri.fromFile(file));
+        loadPhotoAsync(image, file, 1080, 688);
         photoFrame.addView(image, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         if (memory.optBoolean("favorite", false)) {
             TextView star = text("★", 24, true, Color.rgb(255, 236, 132));
@@ -1333,7 +1352,7 @@ public class MainActivity extends Activity {
         panel.addView(note, matchWrap());
 
         Button favorite = secondaryButton(memory.optBoolean("favorite", false) ? "Quitar favorito" : "Marcar favorito");
-        favorite.setOnClickListener(v -> toggleMemoryFavorite(index));
+        favorite.setOnClickListener(v -> toggleMemoryFavorite(memoryId));
         panel.addView(favorite, wideButtonParams());
 
         Button back = primaryButton("Volver");
@@ -1448,8 +1467,9 @@ public class MainActivity extends Activity {
         setScene(content);
     }
 
-    private void promptEditMemoryNote(int index) {
+    private void promptEditMemoryNote(String memoryId) {
         JSONArray memories = memories();
+        int index = findMemoryIndex(memories, memoryId);
         JSONObject memory = memories.optJSONObject(index);
         if (memory == null) return;
         showTextDialog("Editar notita", "Notita", memory.optString("note", ""), 2, value -> {
@@ -1462,8 +1482,9 @@ public class MainActivity extends Activity {
                 });
     }
 
-    private void toggleMemoryFavorite(int index) {
+    private void toggleMemoryFavorite(String memoryId) {
         JSONArray memories = memories();
+        int index = findMemoryIndex(memories, memoryId);
         JSONObject memory = memories.optJSONObject(index);
         if (memory == null) return;
         try {
@@ -1474,39 +1495,86 @@ public class MainActivity extends Activity {
         showAlbumGallery();
     }
 
-    private void confirmDeleteMemory(int index) {
-        showConfirmDialog("Borrar recuerdo", "Se quitara esta foto del album.", "Borrar", () -> deleteMemory(index));
+    private void confirmDeleteMemory(String memoryId) {
+        showConfirmDialog("Borrar recuerdo", "Se quitara solamente esta foto del album.", "Borrar", () -> deleteMemory(memoryId));
     }
 
-    private void deleteMemory(int index) {
+    private void deleteMemory(String memoryId) {
         JSONArray memories = memories();
         JSONArray updated = new JSONArray();
+        File fileToDelete = null;
         for (int i = 0; i < memories.length(); i++) {
-            if (i == index) {
-                JSONObject removed = memories.optJSONObject(i);
-                if (removed != null) {
-                    File file = new File(removed.optString("path", ""));
-                    if (file.exists()) file.delete();
-                }
+            JSONObject memory = memories.optJSONObject(i);
+            if (memory != null && memoryId(memory, i).equals(memoryId)) {
+                fileToDelete = new File(memory.optString("path", ""));
                 continue;
             }
-            JSONObject memory = memories.optJSONObject(i);
             if (memory != null) updated.put(memory);
         }
-        saveMemories(updated);
+        if (updated.length() == memories.length()) return;
+        if (saveMemories(updated) && fileToDelete != null && fileToDelete.exists()) {
+            fileToDelete.delete();
+        }
         showAlbumGallery();
     }
 
     private JSONArray memories() {
+        String raw = progress().getString(KEY_MEMORIES, "[]");
         try {
-            return new JSONArray(progress().getString(KEY_MEMORIES, "[]"));
+            return new JSONArray(raw);
         } catch (JSONException e) {
-            return new JSONArray();
+            try {
+                return new JSONArray(progress().getString(KEY_MEMORIES_BACKUP, "[]"));
+            } catch (JSONException ignored) {
+                return new JSONArray();
+            }
         }
     }
 
-    private void saveMemories(JSONArray memories) {
-        progress().edit().putString(KEY_MEMORIES, memories.toString()).apply();
+    private boolean saveMemories(JSONArray memories) {
+        SharedPreferences prefs = progress();
+        String previous = prefs.getString(KEY_MEMORIES, "[]");
+        return prefs.edit()
+                .putString(KEY_MEMORIES_BACKUP, previous)
+                .putString(KEY_MEMORIES, memories.toString())
+                .commit();
+    }
+
+    private String memoryId(JSONObject memory, int fallbackIndex) {
+        String id = memory.optString("id", "");
+        if (!id.isEmpty()) return id;
+        String path = memory.optString("path", "");
+        return path.isEmpty() ? "legacy_" + fallbackIndex : path;
+    }
+
+    private int findMemoryIndex(JSONArray memories, String memoryId) {
+        for (int i = 0; i < memories.length(); i++) {
+            JSONObject memory = memories.optJSONObject(i);
+            if (memory != null && memoryId(memory, i).equals(memoryId)) return i;
+        }
+        return -1;
+    }
+
+    private void loadPhotoAsync(ImageView image, File file, int targetWidth, int targetHeight) {
+        if (!file.exists()) return;
+        photoLoader.execute(() -> {
+            BitmapFactory.Options bounds = new BitmapFactory.Options();
+            bounds.inJustDecodeBounds = true;
+            BitmapFactory.decodeFile(file.getAbsolutePath(), bounds);
+            int sample = 1;
+            while (bounds.outWidth / (sample * 2) >= targetWidth
+                    && bounds.outHeight / (sample * 2) >= targetHeight) {
+                sample *= 2;
+            }
+            BitmapFactory.Options options = new BitmapFactory.Options();
+            options.inSampleSize = sample;
+            options.inPreferredConfig = Bitmap.Config.RGB_565;
+            Bitmap bitmap = BitmapFactory.decodeFile(file.getAbsolutePath(), options);
+            if (bitmap != null) image.post(() -> {
+                if (image.isAttachedToWindow()) image.setImageBitmap(bitmap);
+                else bitmap.recycle();
+            });
+        });
     }
 
     private String formatMemoryDate(long time) {
@@ -2013,7 +2081,12 @@ public class MainActivity extends Activity {
 
     private void confirmRestartSecond() {
         showConfirmDialog("Ultima confirmacion", "Segura, segura? Esta accion no se puede deshacer.", "Si, reiniciar", () -> {
-                    progress().edit().clear().apply();
+                    String album = progress().getString(KEY_MEMORIES, "[]");
+                    String albumBackup = progress().getString(KEY_MEMORIES_BACKUP, album);
+                    progress().edit().clear()
+                            .putString(KEY_MEMORIES, album)
+                            .putString(KEY_MEMORIES_BACKUP, albumBackup)
+                            .commit();
                     showIntro();
                 });
     }
@@ -2147,7 +2220,7 @@ public class MainActivity extends Activity {
             screenHistory.add(currentScreen);
             // Avoid retaining an unbounded number of complete view trees (and
             // their bitmaps/animators) during long sessions.
-            if (screenHistory.size() > 10) {
+            if (screenHistory.size() > 4) {
                 screenHistory.remove(0);
             }
         }

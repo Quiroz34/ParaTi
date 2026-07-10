@@ -37,8 +37,8 @@ public final class Content {
 
     public static final String[] DATE_IDEAS = {
             "Helado y caminar sin prisa.",
-            "PelÃ­cula con snacks.",
-            "CafÃ© y platicar bonito.",
+            "Pelicula con snacks.",
+            "Cafe y platicar bonito.",
             "Cena sencilla pero especial.",
             "Tarde de fotos.",
             "Playlist para cantar.",
@@ -52,31 +52,31 @@ public final class Content {
             "Hacer una cartita juntos.",
             "Ver una serie con cobijita.",
             "Comprar pulseritas.",
-            "Hacer una mini sesiÃ³n de fotos.",
+            "Hacer una mini sesion de fotos.",
             "Ir a una plaza y escoger postre.",
-            "Cocinar algo fÃ¡cil.",
+            "Cocinar algo facil.",
             "Noche de preguntas bonitas.",
             "Salir por frappes.",
             "Hacer un dibujo de los dos.",
             "Ir por flores.",
             "Ver memes y reirnos.",
-            "Caminar escuchando mÃºsica.",
+            "Caminar escuchando musica.",
             "Comprar gomitas y platicar.",
             "Tarde de juegos de mesa.",
             "Ir por pizza.",
             "Hacer una playlist nueva.",
-            "Plan casero: pelÃ­cula, snack y abrazos.",
+            "Plan casero: pelicula, snack y abrazos.",
             "Ir a ver luces en la noche."
     };
 
     public static final String[] DAILY_PHRASES = {
-            "Hoy tambiÃ©n te elegirÃ­a.",
+            "Hoy tambien te elegiria.",
             "Me gusta estar contigo, Alexita.",
             "Gracias por estar conmigo, Alexita.",
             "Tu sonrisa sigue siendo mi pista favorita.",
             "Cuidarte bonito es mi plan.",
-            "QuÃ© lindo coincidir contigo.",
-            "Nuestro jardÃ­n sigue creciendo."
+            "Que lindo coincidir contigo.",
+            "Nuestro jardin sigue creciendo."
     };
 
     public static final String[] DAILY_NOTES = {
@@ -111,11 +111,11 @@ public final class Content {
             "Tu haces que lo simple tenga magia.",
             "Tu risa me gana.",
             "Que bonito tenerte, Alexita.",
-            "Te pienso con cariÃ±o.",
+            "Te pienso con carino.",
             "Eres mi parte favorita.",
-            "Gracias por decir que sÃ­.",
-            "Nuestro jardÃ­n va creciendo.",
-            "Hoy tambiÃ©n quiero cuidarte bonito.",
+            "Gracias por decir que si.",
+            "Nuestro jardin va creciendo.",
+            "Hoy tambien quiero cuidarte bonito.",
             "Me gusta tu forma de hacer especial lo simple."
     };
 
@@ -151,27 +151,27 @@ public final class Content {
             "Aqui tienes un lugar seguro conmigo.",
             "Aunque hoy no puedas con todo, puedes conmigo cerquita.",
             "Hoy vamos poquito a poquito.",
-            "Si el dÃ­a pesa, yo me quedo cerquita.",
+            "Si el dia pesa, yo me quedo cerquita.",
             "No estas sola, Alexita.",
             "Primero calma, luego lo demas.",
             "Te abrazo con paciencia.",
-            "Hoy tambiÃ©n eres suficiente."
+            "Hoy tambien eres suficiente."
     };
 
     public static final String[] DAILY_DANCE_MOVES = {
             "pasito feliz",
             "vuelta chiquita",
             "palmas suaves",
-            "bailecito tÃ­mido",
+            "bailecito timido",
             "cantadita bonita",
-            "saltito de alegrÃ­a",
-            "corazÃ³n al ritmo"
+            "saltito de alegria",
+            "corazon al ritmo"
     };
 
     public static final String[] DAILY_DANCE_DETAILS = {
             "El pajarito canta: la la la.",
             "Dedicada para Alexita.",
-            "MaÃ±ana toca otro ritmo."
+            "Manana toca otro ritmo."
     };
 
     public static final String[] WEEKLY_SECRETS = {

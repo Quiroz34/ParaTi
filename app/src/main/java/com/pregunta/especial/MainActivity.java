@@ -11,6 +11,7 @@ import android.graphics.BitmapFactory;
 import android.net.Uri;
 import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
+import android.graphics.drawable.ColorDrawable;
 import android.media.AudioManager;
 import android.media.ToneGenerator;
 import android.os.Bundle;
@@ -67,6 +68,10 @@ import static com.pregunta.especial.ui.AppColors.SKY;
 import static com.pregunta.especial.ui.AppColors.TEAL;
 
 public class MainActivity extends Activity {
+    private interface TextCallback {
+        void onText(String value);
+    }
+
     private static final String PREFS = "para_ti_progress";
     private static final String KEY_FINAL_UNLOCKED = "final_unlocked";
     private static final String KEY_YES_ANSWERED = "yes_answered";
@@ -459,7 +464,7 @@ public class MainActivity extends Activity {
         if (light.getTag() != null) return;
         light.setTag("found");
         foundLights++;
-            light.setText("sÃ­");
+            light.setText("si");
         light.setTextSize(16);
         light.setTextColor(Color.WHITE);
         light.setBackground(gradientRound(ROSE, CORAL, GOLD, 2, 28));
@@ -483,7 +488,7 @@ public class MainActivity extends Activity {
         lockInput = "";
         LinearLayout content = baseContent();
         content.setGravity(Gravity.TOP | Gravity.CENTER_HORIZONTAL);
-        missionHeader(content, "", "Candado", "CÃ³digo: pistas.");
+        missionHeader(content, "", "Candado", "Codigo: pistas.");
 
         lockDisplay = text("_ _ _", 34, true, ROSE);
         lockDisplay.setGravity(Gravity.CENTER);
@@ -559,7 +564,7 @@ public class MainActivity extends Activity {
 
         panel.addView(new BirthdayFireworksView(this), matchWrap());
 
-        TextView title = text("Feliz cumpleaÃ±os, mi niÃ±a bonita", 28, true, ROSE);
+        TextView title = text("Feliz cumpleanos, mi nina bonita", 28, true, ROSE);
         title.setGravity(Gravity.CENTER);
         panel.addView(title, matchWrap());
 
@@ -574,7 +579,7 @@ public class MainActivity extends Activity {
         bodyParams.setMargins(0, dp(8), 0, dp(8));
         panel.addView(body, bodyParams);
 
-        TextView hint = text("CÃ³digo para abrir la sorpresa", 14, true, TEAL);
+        TextView hint = text("Codigo para abrir la sorpresa", 14, true, TEAL);
         hint.setGravity(Gravity.CENTER);
         panel.addView(hint, matchWrap());
 
@@ -600,11 +605,11 @@ public class MainActivity extends Activity {
     }
 
     private String birthdayMessage() {
-        return "Hoy el dÃ­a empieza con fuegos artificiales para ti.\n\n"
-                + "Feliz cumpleaÃ±os, mi niÃ±a bonita. Ya un aÃ±o mÃ¡s, y de corazÃ³n espero que este dÃ­a te la pases muy bien, que sonrÃ­as mucho y que seas muy feliz hoy y siempre.\n\n"
-                + "Te deseo lo mejor, porque te mereces cosas bonitas, calma, alegrÃ­a y mucho amor. Gracias por todo lo que eres y por todo lo que haces sentir.\n\n"
-                + "Te mando un fuerte abrazo. Sabes que cuentas conmigo para todo, en los dÃ­as bonitos y tambiÃ©n en los difÃ­ciles.\n\n"
-                + "Te amooo. De nuevo: feliz cumpleaÃ±os.";
+        return "Hoy el dia empieza con fuegos artificiales para ti.\n\n"
+                + "Feliz cumpleanos, mi nina bonita. Ya un ano mas, y de corazon espero que este dia te la pases muy bien, que sonrias mucho y que seas muy feliz hoy y siempre.\n\n"
+                + "Te deseo lo mejor, porque te mereces cosas bonitas, calma, alegria y mucho amor. Gracias por todo lo que eres y por todo lo que haces sentir.\n\n"
+                + "Te mando un fuerte abrazo. Sabes que cuentas conmigo para todo, en los dias bonitos y tambien en los dificiles.\n\n"
+                + "Te amooo. De nuevo: feliz cumpleanos.";
     }
 
     private void addBirthdayKey(GridLayout keypad, String label) {
@@ -636,7 +641,7 @@ public class MainActivity extends Activity {
             }
             lockInput = "";
             if (lockDisplay != null) {
-                lockDisplay.setText("cÃ³digo incorrecto");
+                lockDisplay.setText("codigo incorrecto");
                 Animations.shake(lockDisplay);
                 lockDisplay.postDelayed(this::updateLockDisplay, 700);
             }
@@ -745,7 +750,7 @@ public class MainActivity extends Activity {
         actions.setOrientation(LinearLayout.HORIZONTAL);
         panel.addView(actions, matchWrap());
 
-        Button yes = primaryButton("SÃ­, quiero");
+        Button yes = primaryButton("Si, quiero");
         yes.setOnClickListener(v -> {
             feedback(true);
             progress().edit()
@@ -757,7 +762,7 @@ public class MainActivity extends Activity {
         });
         actions.addView(yes, buttonParams());
 
-        noButton = secondaryButton("AÃºn no");
+        noButton = secondaryButton("Aun no");
         noButton.setOnTouchListener((v, event) -> {
             if (event.getAction() == MotionEvent.ACTION_DOWN) moveNoButton();
             return true;
@@ -863,7 +868,7 @@ public class MainActivity extends Activity {
         garden.setDry(isGardenDry());
         panel.addView(garden, matchWrap());
 
-        TextView gardenHint = text(isNightTime() ? "De noche el jardÃ­n descansa." : "De dÃ­a el jardÃ­n despierta.", 14, true, TEAL);
+        TextView gardenHint = text(isNightTime() ? "De noche el jardin descansa." : "De dia el jardin despierta.", 14, true, TEAL);
         gardenHint.setGravity(Gravity.CENTER);
         gardenHint.setPadding(dp(10), dp(8), dp(10), dp(8));
         gardenHint.setBackground(gradientRound(Color.rgb(255, 252, 246), Color.rgb(255, 239, 232), TEAL, 1, 20));
@@ -880,7 +885,7 @@ public class MainActivity extends Activity {
         note.setOnClickListener(v -> showDailyNote(days));
         quickRow.addView(note, compactButtonParams());
 
-        Button badDay = menuButton("Mal dÃ­a");
+        Button badDay = menuButton("Mal dia");
         badDay.setOnClickListener(v -> showBadDay(days));
         quickRow.addView(badDay, compactButtonParams());
 
@@ -895,7 +900,7 @@ public class MainActivity extends Activity {
         dates.setOnClickListener(v -> showDates());
         rowOne.addView(dates, compactButtonParams());
 
-        Button album = menuButton("Ãlbum");
+        Button album = menuButton("Album");
         album.setOnClickListener(v -> showAlbumGallery());
         rowOne.addView(album, compactButtonParams());
 
@@ -936,11 +941,11 @@ public class MainActivity extends Activity {
         DoodleMascotView hearts = new DoodleMascotView(this, DoodleMascotView.HEARTS);
         panel.addView(hearts, matchWrap());
 
-        TextView title = text("Yo tambiÃ©n te quiero", 28, true, ROSE);
+        TextView title = text("Yo tambien te quiero", 28, true, ROSE);
         title.setGravity(Gravity.CENTER);
         panel.addView(title, matchWrap());
 
-        TextView body = text("Hoy tambiÃ©n te elegirÃ­a.", 18, true, INK);
+        TextView body = text("Hoy tambien te elegiria.", 18, true, INK);
         body.setGravity(Gravity.CENTER);
         LinearLayout.LayoutParams bodyParams = matchWrap();
         bodyParams.setMargins(0, dp(14), 0, dp(10));
@@ -1073,7 +1078,7 @@ public class MainActivity extends Activity {
     private void showChest() {
         boolean secretFound = progress().getBoolean(KEY_SECRET_FOUND, false);
         String footer = secretFound
-                ? "Cofre abierto: aquÃ­ se guardan las cositas importantes."
+                ? "Cofre abierto: aqui se guardan las cositas importantes."
                 : "Falta abrir el mensaje secreto. Pista: toca 5 veces la ranita.";
         showListScreen("Cofre bonito", chestItems(), DoodleMascotView.LOCK, footer, "Sorpresa semanal", this::showWeeklySecret);
     }
@@ -1089,20 +1094,20 @@ public class MainActivity extends Activity {
                 "Hoy toca una para pensar bonito."
         };
         int today = daysSince(0);
-        showListScreen("Playlist", dailyDanceItems(today), DoodleMascotView.BIRD, "Pista del dÃ­a: " + pickDaily(songs, today), "Volver a bailar", this::showPlaylist);
+        showListScreen("Playlist", dailyDanceItems(today), DoodleMascotView.BIRD, "Pista del dia: " + pickDaily(songs, today), "Volver a bailar", this::showPlaylist);
     }
 
     private void showAlbum() {
         int days = daysSince(progress().getLong(KEY_YES_AT, System.currentTimeMillis()));
         String[] moments = {
-                "DÃ­a del sÃ­",
+                "Dia del si",
                 "Primer detalle",
                 "Nuestra cita pendiente",
                 "Nuestro lugar",
-                "Crecimiento del jardÃ­n: " + gardenGrowthLabel(),
-                isNightTime() ? "Flores cerradas por la noche" : "Flores abiertas por el dÃ­a"
+                "Crecimiento del jardin: " + gardenGrowthLabel(),
+                isNightTime() ? "Flores cerradas por la noche" : "Flores abiertas por el dia"
         };
-        showListScreen("Ãlbum futuro", moments, DoodleMascotView.STARS, "Espacio listo para seguir guardando momentos.", "Regar jardÃ­n", this::waterGarden);
+        showListScreen("Album futuro", moments, DoodleMascotView.STARS, "Espacio listo para seguir guardando momentos.", "Regar jardin", this::waterGarden);
     }
 
     private void showAchievements() {
@@ -1190,6 +1195,14 @@ public class MainActivity extends Activity {
         File file = new File(memory.optString("path", ""));
         if (file.exists()) image.setImageURI(Uri.fromFile(file));
         photoFrame.addView(image, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        if (memory.optBoolean("favorite", false)) {
+            TextView star = text("★", 22, true, Color.rgb(255, 236, 132));
+            star.setGravity(Gravity.CENTER);
+            star.setBackground(gradientRound(Color.argb(210, 65, 55, 58), Color.argb(190, 65, 55, 58), GOLD, 1, 18));
+            FrameLayout.LayoutParams starParams = new FrameLayout.LayoutParams(dp(34), dp(34), Gravity.RIGHT | Gravity.TOP);
+            starParams.setMargins(0, dp(9), dp(9), 0);
+            photoFrame.addView(star, starParams);
+        }
 
         TextView date = text(memory.optString("date", "Sin fecha"), 15, true, TEAL);
         date.setGravity(Gravity.CENTER);
@@ -1228,16 +1241,7 @@ public class MainActivity extends Activity {
     }
 
     private void promptMemoryNote(Uri photoUri) {
-        EditText input = new EditText(this);
-        input.setHint("Que hicieron ese dia?");
-        input.setMinLines(2);
-        input.setPadding(dp(12), dp(8), dp(12), dp(8));
-        new AlertDialog.Builder(this)
-                .setTitle("Notita del recuerdo")
-                .setView(input)
-                .setNegativeButton("Cancelar", null)
-                .setPositiveButton("Guardar", (dialog, which) -> saveMemory(photoUri, input.getText().toString().trim()))
-                .show();
+        showTextDialog("Notita del recuerdo", "Que hicieron ese dia?", "", 2, value -> saveMemory(photoUri, value.trim()));
     }
 
     private void saveMemory(Uri photoUri, String note) {
@@ -1309,6 +1313,14 @@ public class MainActivity extends Activity {
         File file = new File(memory.optString("path", ""));
         if (file.exists()) image.setImageURI(Uri.fromFile(file));
         photoFrame.addView(image, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        if (memory.optBoolean("favorite", false)) {
+            TextView star = text("★", 24, true, Color.rgb(255, 236, 132));
+            star.setGravity(Gravity.CENTER);
+            star.setBackground(gradientRound(Color.argb(215, 65, 55, 58), Color.argb(190, 65, 55, 58), GOLD, 1, 20));
+            FrameLayout.LayoutParams starParams = new FrameLayout.LayoutParams(dp(38), dp(38), Gravity.RIGHT | Gravity.TOP);
+            starParams.setMargins(0, dp(11), dp(11), 0);
+            photoFrame.addView(star, starParams);
+        }
 
         TextView date = text(memory.optString("date", "Sin fecha"), 16, true, TEAL);
         date.setGravity(Gravity.CENTER);
@@ -1440,22 +1452,14 @@ public class MainActivity extends Activity {
         JSONArray memories = memories();
         JSONObject memory = memories.optJSONObject(index);
         if (memory == null) return;
-        EditText input = new EditText(this);
-        input.setText(memory.optString("note", ""));
-        input.setMinLines(2);
-        new AlertDialog.Builder(this)
-                .setTitle("Editar notita")
-                .setView(input)
-                .setNegativeButton("Cancelar", null)
-                .setPositiveButton("Guardar", (dialog, which) -> {
+        showTextDialog("Editar notita", "Notita", memory.optString("note", ""), 2, value -> {
                     try {
-                        memory.put("note", input.getText().toString().trim());
+                        memory.put("note", value.trim());
                         saveMemories(memories);
                     } catch (JSONException ignored) {
                     }
                     showAlbumGallery();
-                })
-                .show();
+                });
     }
 
     private void toggleMemoryFavorite(int index) {
@@ -1471,12 +1475,7 @@ public class MainActivity extends Activity {
     }
 
     private void confirmDeleteMemory(int index) {
-        new AlertDialog.Builder(this)
-                .setTitle("Borrar recuerdo")
-                .setMessage("Se quitara esta foto del album.")
-                .setNegativeButton("Cancelar", null)
-                .setPositiveButton("Borrar", (dialog, which) -> deleteMemory(index))
-                .show();
+        showConfirmDialog("Borrar recuerdo", "Se quitara esta foto del album.", "Borrar", () -> deleteMemory(index));
     }
 
     private void deleteMemory(int index) {
@@ -1529,7 +1528,7 @@ public class MainActivity extends Activity {
         LinearLayout panel = mainPanel(isNightTime() ? Color.rgb(232, 241, 250) : Color.rgb(239, 248, 222), TEAL);
         content.addView(panel, matchWrap());
 
-        TextView title = text("Regar jardÃ­n", 28, true, ROSE);
+        TextView title = text("Regar jardin", 28, true, ROSE);
         title.setGravity(Gravity.CENTER);
         panel.addView(title, matchWrap());
 
@@ -1562,7 +1561,7 @@ public class MainActivity extends Activity {
             }
             garden.setDry(false);
             garden.water();
-            status.setText(firstWaterToday ? "Listo. Hoy creciÃ³ un poquito mÃ¡s." : "Un poquito mÃ¡s de agua para que siga feliz.");
+            status.setText(firstWaterToday ? "Listo. Hoy crecio un poquito mas." : "Un poquito mas de agua para que siga feliz.");
             water.setText("Regado por hoy");
             feedback(true);
         });
@@ -1579,15 +1578,15 @@ public class MainActivity extends Activity {
 
     private String gardenStatusText(int lastWatered, int today) {
         if (lastWatered == today) {
-            return isNightTime() ? "Ya lo regaste hoy. De noche las hojitas se cierran." : "Ya lo regaste hoy. De dÃ­a las hojitas se abren.";
+            return isNightTime() ? "Ya lo regaste hoy. De noche las hojitas se cierran." : "Ya lo regaste hoy. De dia las hojitas se abren.";
         }
         if (lastWatered < 0) {
             return "Toca la regadora para darle su primer riego.";
         }
         if (today - lastWatered > 1) {
-            return "Le falta agua. Algunas flores se estÃ¡n secando.";
+            return "Le falta agua. Algunas flores se estan secando.";
         }
-        return "Hoy todavÃ­a necesita agua.";
+        return "Hoy todavia necesita agua.";
     }
 
     private int gardenGrowthDays() {
@@ -1604,7 +1603,7 @@ public class MainActivity extends Activity {
         } else if (stage == 1) {
             stageName = "tallito";
         } else if (stage == 2) {
-            stageName = "botÃ³n";
+            stageName = "boton";
         } else {
             stageName = "casi flor";
         }
@@ -1645,7 +1644,7 @@ public class MainActivity extends Activity {
         title.setGravity(Gravity.CENTER);
         panel.addView(title, matchWrap());
 
-        TextView answer = text("Respondiste: SÃ­, quiero.", 20, true, TEAL);
+        TextView answer = text("Respondiste: Si, quiero.", 20, true, TEAL);
         answer.setGravity(Gravity.CENTER);
         LinearLayout.LayoutParams answerParams = matchWrap();
         answerParams.setMargins(0, dp(16), 0, dp(12));
@@ -1697,7 +1696,7 @@ public class MainActivity extends Activity {
         title.setGravity(Gravity.CENTER);
         panel.addView(title, matchWrap());
 
-        TextView body = text("Me gustas mÃ¡s de lo que esta app alcanza a decir.", 18, true, INK);
+        TextView body = text("Me gustas mas de lo que esta app alcanza a decir.", 18, true, INK);
         body.setGravity(Gravity.CENTER);
         body.setLineSpacing(dp(5), 1.0f);
         LinearLayout.LayoutParams bodyParams = matchWrap();
@@ -1750,7 +1749,7 @@ public class MainActivity extends Activity {
         Calendar today = Calendar.getInstance();
         clearTime(today);
 
-        if (today.before(start)) return "DÃ­a 1 de nosotros";
+        if (today.before(start)) return "Dia 1 de nosotros";
 
         int totalDays = (int) ((today.getTimeInMillis() - start.getTimeInMillis()) / (24L * 60L * 60L * 1000L));
         int years = today.get(Calendar.YEAR) - start.get(Calendar.YEAR);
@@ -1769,7 +1768,7 @@ public class MainActivity extends Activity {
         }
 
         if (years == 0 && months == 0) {
-            return totalDays == 0 ? "DÃ­a 1 de nosotros" : "DÃ­as juntos: " + (totalDays + 1);
+            return totalDays == 0 ? "Dia 1 de nosotros" : "Dias juntos: " + (totalDays + 1);
         }
 
         return "Tiempo juntos: " + durationText(years, months, days);
@@ -1785,10 +1784,10 @@ public class MainActivity extends Activity {
     private String durationText(int years, int months, int days) {
         String[] parts = new String[3];
         int count = 0;
-        if (years > 0) parts[count++] = durationPart(years, "aÃ±o", "aÃ±os");
+        if (years > 0) parts[count++] = durationPart(years, "ano", "anos");
         if (months > 0) parts[count++] = durationPart(months, "mes", "meses");
-        if (days > 0) parts[count++] = durationPart(days, "dÃ­a", "dÃ­as");
-        if (count == 0) return "DÃ­a 1 de nosotros";
+        if (days > 0) parts[count++] = durationPart(days, "dia", "dias");
+        if (count == 0) return "Dia 1 de nosotros";
         if (count == 1) return parts[0];
         if (count == 2) return parts[0] + " y " + parts[1];
         return parts[0] + ", " + parts[1] + " y " + parts[2];
@@ -1811,7 +1810,7 @@ public class MainActivity extends Activity {
     }
 
     private void showBadDay(int days) {
-        showListScreen("Para un mal dÃ­a", dailyComfortItems(daysSince(0)), DoodleMascotView.FROG, null, null, null);
+        showListScreen("Para un mal dia", dailyComfortItems(daysSince(0)), DoodleMascotView.FROG, null, null, null);
     }
 
     private String[] dailyComfortItems(int day) {
@@ -1843,16 +1842,16 @@ public class MainActivity extends Activity {
             return new String[]{"Respuesta guardada", "Mensaje secreto cerrado", "Recuerdos: " + memories, "Favoritos: " + favorites, "Jardin: " + gardenGrowthLabel()};
         }
         if (progress().getBoolean(KEY_SECRET_FOUND, false)) {
-            return new String[]{"Respuesta guardada", "Mensaje secreto abierto", "JardÃ­n de Alexita", "Recuerdos bonitos"};
+            return new String[]{"Respuesta guardada", "Mensaje secreto abierto", "Jardin de Alexita", "Recuerdos bonitos"};
         }
-        return new String[]{"Respuesta guardada", "Mensaje secreto cerrado", "JardÃ­n de Alexita", "Recuerdos bonitos"};
+        return new String[]{"Respuesta guardada", "Mensaje secreto cerrado", "Jardin de Alexita", "Recuerdos bonitos"};
     }
 
     private String[] achievementItems() {
         if (progress().getInt(KEY_GARDEN_BONUS, 0) > 0) {
-            return new String[]{"Primer sÃ­", "Primer dÃ­a", "JardÃ­n regado", "Rinconcito abierto"};
+            return new String[]{"Primer si", "Primer dia", "Jardin regado", "Rinconcito abierto"};
         }
-        return new String[]{"Primer sÃ­", "Primer dÃ­a", "JardÃ­n creciendo", "Rinconcito abierto"};
+        return new String[]{"Primer si", "Primer dia", "Jardin creciendo", "Rinconcito abierto"};
     }
 
     private void showSettings() {
@@ -1878,7 +1877,7 @@ public class MainActivity extends Activity {
         panel.addView(startDate, wideButtonParams());
 
         boolean soundOn = progress().getBoolean(KEY_SOUND, true);
-        Button sound = secondaryButton(soundOn ? "Sonido: sÃ­" : "Sonido: no");
+        Button sound = secondaryButton(soundOn ? "Sonido: si" : "Sonido: no");
         sound.setOnClickListener(v -> {
             progress().edit().putBoolean(KEY_SOUND, !progress().getBoolean(KEY_SOUND, true)).apply();
             showSettings();
@@ -1886,7 +1885,7 @@ public class MainActivity extends Activity {
         panel.addView(sound, wideButtonParams());
 
         boolean vibrationOn = progress().getBoolean(KEY_VIBRATION, true);
-        Button vibration = secondaryButton(vibrationOn ? "VibraciÃ³n: sÃ­" : "VibraciÃ³n: no");
+        Button vibration = secondaryButton(vibrationOn ? "Vibracion: si" : "Vibracion: no");
         vibration.setOnClickListener(v -> {
             progress().edit().putBoolean(KEY_VIBRATION, !progress().getBoolean(KEY_VIBRATION, true)).apply();
             showSettings();
@@ -1913,36 +1912,19 @@ public class MainActivity extends Activity {
     }
 
     private void promptPartnerName() {
-        EditText input = new EditText(this);
-        input.setText(partnerName());
-        input.setSingleLine(true);
-        new AlertDialog.Builder(this)
-                .setTitle("Nombre")
-                .setView(input)
-                .setNegativeButton("Cancelar", null)
-                .setPositiveButton("Guardar", (dialog, which) -> {
-                    String value = input.getText().toString().trim();
+        showTextDialog("Nombre", "Nombre", partnerName(), 1, value -> {
+                    value = value.trim();
                     if (!value.isEmpty()) progress().edit().putString(KEY_PARTNER_NAME, value).apply();
                     showSettings();
-                })
-                .show();
+                });
     }
 
     private void promptStartDate() {
-        EditText input = new EditText(this);
-        input.setHint("dd/MM/yyyy");
-        input.setText(formatMemoryDate(startAt()));
-        input.setSingleLine(true);
-        new AlertDialog.Builder(this)
-                .setTitle("Fecha de inicio")
-                .setView(input)
-                .setNegativeButton("Cancelar", null)
-                .setPositiveButton("Guardar", (dialog, which) -> {
-                    Long date = parseDate(input.getText().toString().trim());
+        showTextDialog("Fecha de inicio", "dd/MM/yyyy", formatMemoryDate(startAt()), 1, value -> {
+                    Long date = parseDate(value.trim());
                     if (date != null) progress().edit().putLong(KEY_START_AT, date).apply();
                     showSettings();
-                })
-                .show();
+                });
     }
 
     private Long parseDate(String value) {
@@ -1956,25 +1938,84 @@ public class MainActivity extends Activity {
         }
     }
 
+    private void showTextDialog(String titleText, String hint, String initialValue, int minLines, TextCallback callback) {
+        AlertDialog dialog = new AlertDialog.Builder(this).create();
+        LinearLayout panel = dialogPanel(titleText);
+        EditText input = new EditText(this);
+        input.setHint(hint);
+        input.setText(initialValue);
+        input.setMinLines(minLines);
+        input.setSingleLine(minLines <= 1);
+        input.setTextColor(INK);
+        input.setHintTextColor(Color.rgb(146, 124, 132));
+        input.setPadding(dp(12), dp(8), dp(12), dp(8));
+        input.setBackground(gradientRound(Color.rgb(255, 252, 246), Color.rgb(255, 246, 241), Color.rgb(255, 218, 205), 1, 16));
+        panel.addView(input, matchWrap());
+        dialogActions(panel, dialog, "Guardar", () -> callback.onText(input.getText().toString()));
+        showStyledDialog(dialog, panel);
+    }
+
+    private void showConfirmDialog(String titleText, String message, String positiveText, Runnable action) {
+        AlertDialog dialog = new AlertDialog.Builder(this).create();
+        LinearLayout panel = dialogPanel(titleText);
+        TextView body = text(message, 16, true, INK);
+        body.setGravity(Gravity.CENTER);
+        body.setLineSpacing(dp(4), 1.0f);
+        body.setPadding(dp(12), dp(10), dp(12), dp(10));
+        body.setBackground(gradientRound(Color.rgb(255, 252, 246), Color.rgb(255, 246, 241), Color.rgb(255, 218, 205), 1, 16));
+        panel.addView(body, matchWrap());
+        dialogActions(panel, dialog, positiveText, action);
+        showStyledDialog(dialog, panel);
+    }
+
+    private LinearLayout dialogPanel(String titleText) {
+        LinearLayout panel = new LinearLayout(this);
+        panel.setOrientation(LinearLayout.VERTICAL);
+        panel.setPadding(dp(16), dp(16), dp(16), dp(14));
+        panel.setBackground(gradientRound(Color.WHITE, Color.rgb(255, 239, 232), ROSE, 2, 24));
+        TextView title = text(titleText, 22, true, ROSE);
+        title.setGravity(Gravity.CENTER);
+        panel.addView(title, matchWrap());
+        return panel;
+    }
+
+    private void dialogActions(LinearLayout panel, AlertDialog dialog, String positiveText, Runnable action) {
+        LinearLayout row = menuRow();
+        LinearLayout.LayoutParams rowParams = matchWrap();
+        rowParams.setMargins(0, dp(10), 0, 0);
+        panel.addView(row, rowParams);
+
+        Button cancel = secondaryButton("Cancelar");
+        cancel.setOnClickListener(v -> dialog.dismiss());
+        row.addView(cancel, compactButtonParams());
+
+        Button ok = primaryButton(positiveText);
+        ok.setOnClickListener(v -> {
+            dialog.dismiss();
+            action.run();
+        });
+        row.addView(ok, compactButtonParams());
+    }
+
+    private void showStyledDialog(AlertDialog dialog, View panel) {
+        dialog.setView(panel);
+        dialog.setOnShowListener(d -> {
+            if (dialog.getWindow() != null) {
+                dialog.getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
+            }
+        });
+        dialog.show();
+    }
+
     private void confirmRestartFirst() {
-        new AlertDialog.Builder(this)
-                .setTitle("Â¿EstÃ¡s segura?")
-                .setMessage("Se va a borrar el progreso del juego.")
-                .setNegativeButton("Cancelar", null)
-                .setPositiveButton("SÃ­", (dialog, which) -> confirmRestartSecond())
-                .show();
+        showConfirmDialog("Estas segura?", "Se va a borrar el progreso del juego.", "Si", this::confirmRestartSecond);
     }
 
     private void confirmRestartSecond() {
-        new AlertDialog.Builder(this)
-                .setTitle("Ãšltima confirmaciÃ³n")
-                .setMessage("Â¿Segura, segura? Esta acciÃ³n no se puede deshacer.")
-                .setNegativeButton("No borrar", null)
-                .setPositiveButton("SÃ­, reiniciar", (dialog, which) -> {
+        showConfirmDialog("Ultima confirmacion", "Segura, segura? Esta accion no se puede deshacer.", "Si, reiniciar", () -> {
                     progress().edit().clear().apply();
                     showIntro();
-                })
-                .show();
+                });
     }
 
     private void showReward(String titleText, String buttonText, Runnable nextScreen) {

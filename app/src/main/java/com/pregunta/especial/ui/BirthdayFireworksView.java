@@ -28,7 +28,7 @@ public class BirthdayFireworksView extends View {
         drawBurst(canvas, getWidth() * 0.25f, dp(38), dp(24), AppColors.ROSE, t);
         drawBurst(canvas, getWidth() * 0.70f, dp(34), dp(28), AppColors.GOLD, (t + 0.35f) % 1f);
         drawBurst(canvas, getWidth() * 0.48f, dp(58), dp(20), AppColors.TEAL, (t + 0.65f) % 1f);
-        if (getWindowToken() != null) postInvalidateDelayed(80);
+        if (getWindowToken() != null) postInvalidateDelayed(140);
     }
 
     private void drawBurst(Canvas canvas, float cx, float cy, float radius, int color, float progress) {

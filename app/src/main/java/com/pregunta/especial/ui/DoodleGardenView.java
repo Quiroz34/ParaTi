@@ -114,7 +114,7 @@ public class DoodleGardenView extends View {
         drawBees(canvas, completeFlowers);
         drawWateringCan(canvas);
         drawDroplets(canvas);
-        if (!night && !dry && completeFlowers >= 3 && getWindowToken() != null) postInvalidateDelayed(90);
+        if (!night && !dry && completeFlowers >= 3 && getWindowToken() != null) postInvalidateDelayed(170);
     }
 
     private void drawPlant(Canvas canvas, float x, float y, int color, int stage, int plantIndex) {

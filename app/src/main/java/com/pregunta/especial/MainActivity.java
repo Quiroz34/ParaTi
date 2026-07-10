@@ -53,6 +53,7 @@ import java.util.Locale;
 import java.util.Random;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
 import java.text.SimpleDateFormat;
 import java.io.File;
 import java.io.FileOutputStream;
@@ -117,7 +118,8 @@ public class MainActivity extends Activity {
     private UiKit ui;
     private ToneGenerator tone;
     private final List<View> screenHistory = new ArrayList<>();
-    private final ExecutorService photoLoader = Executors.newSingleThreadExecutor();
+    private final ExecutorService photoLoader = Executors.newFixedThreadPool(2);
+    private final ExecutorService photoSaver = Executors.newSingleThreadExecutor();
     private View currentScreen;
 
     @Override
@@ -145,6 +147,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onDestroy() {
         photoLoader.shutdownNow();
+        photoSaver.shutdownNow();
         if (tone != null) tone.release();
         super.onDestroy();
     }
@@ -1263,11 +1266,13 @@ public class MainActivity extends Activity {
     }
 
     private void saveMemory(Uri photoUri, String note) {
-        try {
+        photoSaver.execute(() -> {
+            File target = null;
+            try {
             File dir = new File(getFilesDir(), "memories");
-            if (!dir.exists()) dir.mkdirs();
+            if (!dir.exists() && !dir.mkdirs()) throw new Exception("Memory directory creation failed");
             String fileName = "memory_" + System.currentTimeMillis() + ".jpg";
-            File target = new File(dir, fileName);
+            target = new File(dir, fileName);
             saveScaledPhoto(photoUri, target);
 
             JSONObject memory = new JSONObject();
@@ -1281,11 +1286,15 @@ public class MainActivity extends Activity {
             JSONArray memories = memories();
             memories.put(memory);
             if (!saveMemories(memories)) throw new Exception("Memory metadata save failed");
-            feedback(true);
-            showAlbumGallery();
-        } catch (Exception e) {
-            showSimpleDoodle("No se pudo guardar", "Intenta elegir otra foto.", DoodleMascotView.ENVELOPE);
-        }
+            runOnUiThread(() -> {
+                feedback(true);
+                showAlbumGallery();
+            });
+            } catch (Exception e) {
+                if (target != null && target.exists()) target.delete();
+                runOnUiThread(() -> showSimpleDoodle("No se pudo guardar", "Intenta elegir otra foto.", DoodleMascotView.ENVELOPE));
+            }
+        });
     }
 
     private void saveScaledPhoto(Uri photoUri, File target) throws Exception {
@@ -1789,8 +1798,11 @@ public class MainActivity extends Activity {
     }
 
     private int daysSince(long startMillis) {
-        long elapsed = Math.max(0, System.currentTimeMillis() - startMillis);
-        return (int) (elapsed / (24L * 60L * 60L * 1000L));
+        Calendar start = Calendar.getInstance();
+        start.setTimeInMillis(startMillis);
+        Calendar today = Calendar.getInstance();
+        long elapsedDays = calendarDayNumber(today) - calendarDayNumber(start);
+        return (int) Math.max(0, elapsedDays);
     }
 
     private boolean isBirthdayToday() {
@@ -1819,21 +1831,25 @@ public class MainActivity extends Activity {
 
         if (today.before(start)) return "Dia 1 de nosotros";
 
-        int totalDays = (int) ((today.getTimeInMillis() - start.getTimeInMillis()) / (24L * 60L * 60L * 1000L));
+        int totalDays = (int) (calendarDayNumber(today) - calendarDayNumber(start));
+        Calendar cursor = (Calendar) start.clone();
         int years = today.get(Calendar.YEAR) - start.get(Calendar.YEAR);
-        int months = today.get(Calendar.MONTH) - start.get(Calendar.MONTH);
-        int days = today.get(Calendar.DAY_OF_MONTH) - start.get(Calendar.DAY_OF_MONTH);
-
-        if (days < 0) {
-            Calendar previousMonth = (Calendar) today.clone();
-            previousMonth.add(Calendar.MONTH, -1);
-            days += previousMonth.getActualMaximum(Calendar.DAY_OF_MONTH);
-            months--;
-        }
-        if (months < 0) {
-            months += 12;
+        cursor.add(Calendar.YEAR, years);
+        if (cursor.after(today)) {
             years--;
+            cursor = (Calendar) start.clone();
+            cursor.add(Calendar.YEAR, years);
         }
+        int months = (today.get(Calendar.YEAR) - cursor.get(Calendar.YEAR)) * 12
+                + today.get(Calendar.MONTH) - cursor.get(Calendar.MONTH);
+        Calendar monthCursor = (Calendar) cursor.clone();
+        monthCursor.add(Calendar.MONTH, months);
+        if (monthCursor.after(today)) {
+            months--;
+            monthCursor = (Calendar) cursor.clone();
+            monthCursor.add(Calendar.MONTH, months);
+        }
+        int days = (int) (calendarDayNumber(today) - calendarDayNumber(monthCursor));
 
         if (years == 0 && months == 0) {
             return totalDays == 0 ? "Dia 1 de nosotros" : "Dias juntos: " + (totalDays + 1);
@@ -1985,6 +2001,13 @@ public class MainActivity extends Activity {
                     if (!value.isEmpty()) progress().edit().putString(KEY_PARTNER_NAME, value).apply();
                     showSettings();
                 });
+    }
+
+    private long calendarDayNumber(Calendar calendar) {
+        Calendar utcDate = Calendar.getInstance(java.util.TimeZone.getTimeZone("UTC"), Locale.US);
+        utcDate.clear();
+        utcDate.set(calendar.get(Calendar.YEAR), calendar.get(Calendar.MONTH), calendar.get(Calendar.DAY_OF_MONTH));
+        return TimeUnit.MILLISECONDS.toDays(utcDate.getTimeInMillis());
     }
 
     private void promptStartDate() {

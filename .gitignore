@@ -1,0 +1,19 @@
+# Gradle / Android generated files
+.gradle/
+build/
+app/build/
+
+# Local machine config
+local.properties
+
+# IDE files
+.idea/
+*.iml
+
+# Generated deliverables
+dist/*.apk
+dist/*.aab
+
+# OS files
+.DS_Store
+Thumbs.db

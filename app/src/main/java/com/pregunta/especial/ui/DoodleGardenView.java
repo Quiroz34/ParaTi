@@ -24,7 +24,6 @@ public class DoodleGardenView extends View {
         super(context);
         paint.setDither(true);
         season = currentSeason();
-        setLayerType(View.LAYER_TYPE_SOFTWARE, null);
         setWillNotDraw(false);
     }
 
@@ -114,7 +113,7 @@ public class DoodleGardenView extends View {
         drawBees(canvas, completeFlowers);
         drawWateringCan(canvas);
         drawDroplets(canvas);
-        if (!night && !dry && completeFlowers >= 3 && getWindowToken() != null) postInvalidateDelayed(170);
+        if (!night && !dry && completeFlowers >= 3 && isShown()) postInvalidateDelayed(220);
     }
 
     private void drawPlant(Canvas canvas, float x, float y, int color, int stage, int plantIndex) {

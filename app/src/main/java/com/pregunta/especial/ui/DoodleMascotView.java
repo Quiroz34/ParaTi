@@ -29,7 +29,6 @@ public class DoodleMascotView extends View {
         this.type = type;
         startedAt = System.currentTimeMillis();
         paint.setDither(true);
-        setLayerType(View.LAYER_TYPE_SOFTWARE, null);
         setWillNotDraw(false);
     }
 
@@ -68,7 +67,7 @@ public class DoodleMascotView extends View {
             drawCat(canvas);
         }
         canvas.restore();
-        if (getWindowToken() != null) postInvalidateDelayed(160);
+        if (isShown()) postInvalidateDelayed(220);
     }
 
     private void drawGroundShadow(Canvas canvas, float t) {

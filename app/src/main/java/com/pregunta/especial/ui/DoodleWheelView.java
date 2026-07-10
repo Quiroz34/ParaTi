@@ -15,7 +15,6 @@ public class DoodleWheelView extends View {
     public DoodleWheelView(Context context) {
         super(context);
         paint.setDither(true);
-        setLayerType(View.LAYER_TYPE_SOFTWARE, null);
         setWillNotDraw(false);
     }
 

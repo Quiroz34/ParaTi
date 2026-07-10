@@ -18,12 +18,10 @@ public class FloatingHeartsView extends View {
     private final float[] sizes = new float[20];
     private final int[] colors = new int[20];
     private final float[] blades = new float[60];
-    private final long startedAt = System.currentTimeMillis();
 
     public FloatingHeartsView(Context context) {
         super(context);
         paint.setDither(true);
-        setLayerType(View.LAYER_TYPE_SOFTWARE, null);
         setWillNotDraw(false);
         int[] palette = {AppColors.ROSE, AppColors.CORAL, AppColors.GOLD};
         for (int i = 0; i < xs.length; i++) {
@@ -38,7 +36,9 @@ public class FloatingHeartsView extends View {
     @Override
     protected void onDraw(Canvas canvas) {
         super.onDraw(canvas);
-        float t = (System.currentTimeMillis() - startedAt) / 1000f;
+        // This view covers the whole window. Keep it static so interactions do not
+        // continuously redraw every pixel of the screen behind the UI.
+        float t = 0f;
         canvas.drawColor(Color.rgb(255, 252, 246));
 
         paint.setStyle(Paint.Style.FILL);
@@ -107,7 +107,6 @@ public class FloatingHeartsView extends View {
         canvas.drawArc(new RectF(getWidth() * 0.20f, getHeight() * 0.81f, getWidth() * 0.78f, getHeight() * 1.10f), 200, 118, false, paint);
         paint.setAlpha(255);
 
-        if (getWindowToken() != null) postInvalidateDelayed(180);
     }
 
     private void drawFlower(Canvas canvas, float x, float y, float size, int color) {

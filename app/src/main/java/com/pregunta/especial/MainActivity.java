@@ -2145,6 +2145,11 @@ public class MainActivity extends Activity {
     private void showFrame(View frame) {
         if (currentScreen != null) {
             screenHistory.add(currentScreen);
+            // Avoid retaining an unbounded number of complete view trees (and
+            // their bitmaps/animators) during long sessions.
+            if (screenHistory.size() > 10) {
+                screenHistory.remove(0);
+            }
         }
         currentScreen = frame;
         setContentView(frame);

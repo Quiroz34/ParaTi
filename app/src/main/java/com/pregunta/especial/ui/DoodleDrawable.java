@@ -10,6 +10,8 @@ import android.graphics.Rect;
 import android.graphics.RectF;
 import android.graphics.drawable.Drawable;
 
+import java.util.Random;
+
 public class DoodleDrawable extends Drawable {
     private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final int fill;
@@ -18,6 +20,7 @@ public class DoodleDrawable extends Drawable {
     private final float radius;
     private final float strokeWidth;
     private final Path path = new Path();
+    private final Random random = new Random();
 
     public DoodleDrawable(int fill, int wash, int stroke, float strokeWidth, float radius) {
         this.fill = fill;
@@ -33,92 +36,125 @@ public class DoodleDrawable extends Drawable {
     @Override
     public void draw(Canvas canvas) {
         Rect bounds = getBounds();
+        if (bounds.width() <= 0 || bounds.height() <= 0) return;
+
         RectF rect = new RectF(
-                bounds.left + strokeWidth * 1.5f,
-                bounds.top + strokeWidth * 1.5f,
-                bounds.right - strokeWidth * 1.5f,
-                bounds.bottom - strokeWidth * 1.5f
+                bounds.left + strokeWidth * 2f,
+                bounds.top + strokeWidth * 2f,
+                bounds.right - strokeWidth * 2f,
+                bounds.bottom - strokeWidth * 2f
         );
 
-        buildWobblyRect(rect, 0f);
+        // 1. Graphite Shadow (Soft and diffuse)
         paint.setStyle(Paint.Style.FILL);
-        paint.setColor(Color.argb(38, 55, 38, 45));
-        canvas.save();
-        canvas.translate(strokeWidth * 1.8f, strokeWidth * 2.2f);
-        canvas.drawPath(path, paint);
-        canvas.restore();
+        paint.setColor(Color.argb(25, 40, 35, 45));
+        for (int i = 0; i < 3; i++) {
+            canvas.save();
+            canvas.translate(strokeWidth * (1.5f + i * 0.5f), strokeWidth * (2.0f + i * 0.8f));
+            buildWobblyRect(rect, i * 2f, 1.2f + i * 0.3f);
+            canvas.drawPath(path, paint);
+            canvas.restore();
+        }
 
+        // 2. Main Watercolor Fill
         paint.setColor(fill);
         paint.setAlpha(255);
+        buildWobblyRect(rect, 0f, 1.0f);
         canvas.drawPath(path, paint);
 
+        // 3. Watercolor Blotches (Organics lavados de color)
+        paint.setStyle(Paint.Style.FILL);
         paint.setColor(wash);
-        paint.setAlpha(82);
+        
+        // Main wash layer
+        paint.setAlpha(60);
         canvas.drawOval(new RectF(
-                rect.left + rect.width() * 0.12f,
-                rect.top + rect.height() * 0.10f,
-                rect.right - rect.width() * 0.06f,
-                rect.bottom - rect.height() * 0.18f
+                rect.left + rect.width() * 0.1f,
+                rect.top + rect.height() * 0.15f,
+                rect.right - rect.width() * 0.05f,
+                rect.bottom - rect.height() * 0.1f
         ), paint);
+
+        // Secondary deeper wash
+        paint.setAlpha(40);
+        canvas.drawOval(new RectF(
+                rect.left + rect.width() * 0.4f,
+                rect.top + rect.height() * 0.05f,
+                rect.right - rect.width() * 0.1f,
+                rect.bottom - rect.height() * 0.4f
+        ), paint);
+
+        // Highlights (Paper shine)
         paint.setColor(Color.WHITE);
-        paint.setAlpha(46);
+        paint.setAlpha(70);
         canvas.drawOval(new RectF(
-                rect.left + rect.width() * 0.16f,
+                rect.left + rect.width() * 0.15f,
                 rect.top + rect.height() * 0.12f,
-                rect.left + rect.width() * 0.62f,
-                rect.top + rect.height() * 0.44f
+                rect.left + rect.width() * 0.55f,
+                rect.top + rect.height() * 0.35f
         ), paint);
-        paint.setAlpha(44);
-        paint.setColor(wash);
-        canvas.drawCircle(rect.left + rect.width() * 0.72f, rect.top + rect.height() * 0.32f, rect.width() * 0.18f, paint);
-        paint.setAlpha(255);
 
+        // 4. Paper Texture / Fiber effect
         paint.setStyle(Paint.Style.STROKE);
-        paint.setStrokeWidth(Math.max(1f, strokeWidth * 0.36f));
         paint.setColor(stroke);
-        paint.setAlpha(24);
-        float stripeGap = Math.max(12f, radius * 0.42f);
+        paint.setAlpha(15);
+        paint.setStrokeWidth(1f);
+        float stripeGap = Math.max(8f, radius * 0.3f);
         for (float x = rect.left - rect.height(); x < rect.right; x += stripeGap) {
-            canvas.drawLine(x, rect.bottom - strokeWidth, x + rect.height() * 0.62f, rect.top + strokeWidth, paint);
+            canvas.drawLine(x, rect.bottom - 2, x + rect.height() * 0.8f, rect.top + 2, paint);
         }
-        paint.setAlpha(18);
-        paint.setStrokeWidth(Math.max(1f, strokeWidth * 0.24f));
-        for (float y = rect.top + stripeGap * 0.5f; y < rect.bottom; y += stripeGap * 0.85f) {
-            canvas.drawLine(rect.left + strokeWidth, y, rect.right - strokeWidth, y + strokeWidth * 0.7f, paint);
-        }
-        paint.setAlpha(255);
 
+        // 5. Natural Ink Stroke (Variable thickness simulation)
         paint.setStyle(Paint.Style.STROKE);
-        paint.setStrokeWidth(strokeWidth);
         paint.setColor(stroke);
-        buildWobblyRect(rect, 0f);
+        paint.setAlpha(255);
+        
+        // Base stroke
+        paint.setStrokeWidth(strokeWidth);
+        buildWobblyRect(rect, 0f, 1.0f);
         canvas.drawPath(path, paint);
 
-        paint.setStrokeWidth(Math.max(1f, strokeWidth * 0.55f));
-        paint.setAlpha(135);
-        buildWobblyRect(rect, strokeWidth * 1.35f);
+        // "Over-inked" areas (double stroke in parts)
+        paint.setStrokeWidth(strokeWidth * 0.6f);
+        paint.setAlpha(180);
+        buildWobblyRect(rect, 0.5f, 1.1f);
         canvas.drawPath(path, paint);
-        paint.setAlpha(255);
+        
+        // Inner artistic line
+        paint.setAlpha(90);
+        paint.setStrokeWidth(strokeWidth * 0.4f);
+        buildWobblyRect(rect, strokeWidth * 1.5f, 0.8f);
+        canvas.drawPath(path, paint);
     }
 
-    private void buildWobblyRect(RectF rect, float inset) {
+    private void buildWobblyRect(RectF rect, float inset, float intensity) {
         float l = rect.left + inset;
         float t = rect.top + inset;
         float r = rect.right - inset;
         float b = rect.bottom - inset;
-        float rad = Math.max(6f, radius - inset);
-        float wiggle = Math.max(2f, strokeWidth * 0.75f);
+        float rad = Math.max(4f, radius - inset);
+        float w = strokeWidth * intensity;
 
         path.reset();
-        path.moveTo(l + rad, t + wiggle);
-        path.cubicTo(l + rad * 0.55f, t - wiggle, r - rad * 0.8f, t + wiggle, r - rad, t + wiggle * 0.5f);
-        path.quadTo(r + wiggle, t + rad * 0.35f, r - wiggle * 0.3f, t + rad);
-        path.cubicTo(r + wiggle, t + rad * 1.8f, r - wiggle, b - rad * 0.65f, r - wiggle * 0.2f, b - rad);
-        path.quadTo(r - rad * 0.2f, b + wiggle, r - rad, b - wiggle * 0.1f);
-        path.cubicTo(r - rad * 1.65f, b + wiggle, l + rad * 0.95f, b - wiggle, l + rad, b - wiggle * 0.2f);
-        path.quadTo(l - wiggle, b - rad * 0.25f, l + wiggle * 0.2f, b - rad);
-        path.cubicTo(l - wiggle, b - rad * 1.65f, l + wiggle, t + rad * 0.75f, l + wiggle * 0.2f, t + rad);
-        path.quadTo(l + rad * 0.1f, t - wiggle, l + rad, t + wiggle);
+        path.moveTo(l + rad, t);
+        
+        // Top edge
+        path.cubicTo(l + rad + (r-l)*0.3f, t - w*0.4f, l + rad + (r-l)*0.6f, t + w*0.3f, r - rad, t);
+        // Top-right corner
+        path.quadTo(r + w*0.5f, t + w*0.2f, r, t + rad);
+        // Right edge
+        path.cubicTo(r + w*0.3f, t + rad + (b-t)*0.3f, r - w*0.4f, t + rad + (b-t)*0.6f, r, b - rad);
+        // Bottom-right corner
+        path.quadTo(r + w*0.2f, b + w*0.5f, r - rad, b);
+        // Bottom edge
+        path.cubicTo(r - rad - (r-l)*0.3f, b + w*0.4f, r - rad - (r-l)*0.6f, b - w*0.3f, l + rad, b);
+        // Bottom-left corner
+        path.quadTo(l - w*0.5f, b + w*0.2f, l, b - rad);
+        // Left edge
+        path.cubicTo(l - w*0.3f, b - rad - (b-t)*0.3f, l + w*0.4f, b - rad - (b-t)*0.6f, l, t + rad);
+        // Top-left corner
+        path.quadTo(l - w*0.2f, t - w*0.5f, l + rad, t);
+        
         path.close();
     }
 

@@ -4,12 +4,12 @@ plugins {
 
 android {
     namespace "com.pregunta.especial"
-    compileSdk 36
+    compileSdk 35
 
     defaultConfig {
         applicationId "com.pregunta.especial"
         minSdk 23
-        targetSdk 36
+        targetSdk 35
         versionCode 17
         versionName "2.6"
     }

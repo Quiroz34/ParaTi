@@ -37,8 +37,8 @@ public final class Content {
 
     public static final String[] DATE_IDEAS = {
             "Helado y caminar sin prisa.",
-            "Pelicula con snacks.",
-            "Cafe y platicar bonito.",
+            "Película con snacks.",
+            "Café y platicar bonito.",
             "Cena sencilla pero especial.",
             "Tarde de fotos.",
             "Playlist para cantar.",
@@ -46,140 +46,140 @@ public final class Content {
             "Ver el atardecer.",
             "Noche de juegos.",
             "Dibujar algo juntos.",
-            "Mini picnic.",
+            "Mini pícnic.",
             "Caminar y comprar algo dulce.",
             "Ir por elotes o esquites.",
             "Hacer una cartita juntos.",
             "Ver una serie con cobijita.",
             "Comprar pulseritas.",
-            "Hacer una mini sesion de fotos.",
+            "Hacer una mini sesión de fotos.",
             "Ir a una plaza y escoger postre.",
-            "Cocinar algo facil.",
+            "Cocinar algo fácil.",
             "Noche de preguntas bonitas.",
-            "Salir por frappes.",
+            "Salir por frappés.",
             "Hacer un dibujo de los dos.",
             "Ir por flores.",
-            "Ver memes y reirnos.",
-            "Caminar escuchando musica.",
+            "Ver memes y reírnos.",
+            "Caminar escuchando música.",
             "Comprar gomitas y platicar.",
             "Tarde de juegos de mesa.",
             "Ir por pizza.",
             "Hacer una playlist nueva.",
-            "Plan casero: pelicula, snack y abrazos.",
+            "Plan casero: película, snack y abrazos.",
             "Ir a ver luces en la noche."
     };
 
     public static final String[] DAILY_PHRASES = {
-            "Hoy tambien te elegiria.",
+            "Hoy también te elegiría.",
             "Me gusta estar contigo, Alexita.",
             "Gracias por estar conmigo, Alexita.",
             "Tu sonrisa sigue siendo mi pista favorita.",
             "Cuidarte bonito es mi plan.",
-            "Que lindo coincidir contigo.",
-            "Nuestro jardin sigue creciendo."
+            "Qué lindo coincidir contigo.",
+            "Nuestro jardín sigue creciendo."
     };
 
     public static final String[] DAILY_NOTES = {
             "Me gusta estar contigo, Alexita.",
-            "Contigo hasta un dia normal se siente bonito.",
-            "Me encanta cuando sonries sin darte cuenta.",
-            "Hoy tambien me nace elegirte.",
+            "Contigo hasta un día normal se siente bonito.",
+            "Me encanta cuando sonríes sin darte cuenta.",
+            "Hoy también me nace elegirte.",
             "Tienes algo que calma bonito.",
             "Me gusta aprenderte poquito a poquito.",
             "Gracias por existir en mi vida.",
-            "Eres un pensamiento lindo en mi dia.",
-            "Me dan ganas de cuidarte mas bonito.",
+            "Eres un pensamiento lindo en mi día.",
+            "Me dan ganas de cuidarte más bonito.",
             "Quiero verte feliz, tranquila y querida.",
             "Me gusta la paz que siento contigo.",
             "Tu forma de ser me parece preciosa.",
-            "Hoy guarde un carinito para ti.",
+            "Hoy guardé un cariñito para ti.",
             "Me gusta imaginar planes contigo.",
-            "Eres mi notita favorita del dia.",
-            "Que lindo es poder decirte: te quiero.",
+            "Eres mi notita favorita del día.",
+            "Qué lindo es poder decirte: te quiero.",
             "Me importas mucho, de verdad.",
             "Me gusta coincidir contigo.",
-            "Tu nombre me alegra el dia.",
-            "Aqui estoy, queriendote bonito.",
-            "Me haces sonreir de una forma bien linda.",
-            "Si pudiera mandarte calma, te mandaria toda.",
-            "Hoy tambien mereces cosas bonitas.",
+            "Tu nombre me alegra el día.",
+            "Aquí estoy, queriéndote bonito.",
+            "Me haces sonreír de una forma bien linda.",
+            "Si pudiera mandarte calma, te mandaría toda.",
+            "Hoy también mereces cosas bonitas.",
             "Me gusta pensar que seguimos creciendo.",
-            "Eres ternura en version personita.",
+            "Eres ternura en versión personita.",
             "Quiero seguir haciendo recuerdos contigo.",
             "Gracias por dejarme quererte.",
             "Me gusta mucho lo nuestro.",
-            "Tu haces que lo simple tenga magia.",
+            "Tú haces que lo simple tenga magia.",
             "Tu risa me gana.",
-            "Que bonito tenerte, Alexita.",
-            "Te pienso con carino.",
+            "Qué bonito tenerte, Alexita.",
+            "Te pienso con cariño.",
             "Eres mi parte favorita.",
-            "Gracias por decir que si.",
-            "Nuestro jardin va creciendo.",
-            "Hoy tambien quiero cuidarte bonito.",
+            "Gracias por decir que sí.",
+            "Nuestro jardín va creciendo.",
+            "Hoy también quiero cuidarte bonito.",
             "Me gusta tu forma de hacer especial lo simple."
     };
 
     public static final String[] BAD_DAY_MESSAGES = {
             "Respira. No tienes que poder con todo sola.",
             "No tienes que resolverlo todo hoy.",
-            "Un paso chiquito tambien cuenta.",
-            "Si necesitas llorar, esta bien. Yo sigo aqui.",
-            "Descansa un ratito, no eres una maquina.",
+            "Un paso chiquito también cuenta.",
+            "Si necesitas llorar, está bien. Yo sigo aquí.",
+            "Descansa un ratito, no eres una máquina.",
             "Lo que sientes importa.",
-            "Este dia dificil no define lo que vales.",
-            "Tomate tu tiempo, no hay prisa conmigo.",
+            "Este día difícil no define lo que vales.",
+            "Tómate tu tiempo, no hay prisa conmigo.",
             "Aunque hoy pese, no tienes que cargarlo sola.",
-            "Eres fuerte, pero tambien puedes descansar.",
-            "Vamos suavecito, sin exigirte de mas.",
+            "Eres fuerte, pero también puedes descansar.",
+            "Vamos suavecito, sin exigirte de más.",
             "Te mando calma para este ratito.",
-            "No pasa nada si hoy solo sobrevives al dia.",
-            "Estoy orgulloso de ti, incluso en dias dificiles.",
-            "Respira conmigo: entra calma, sale presion.",
-            "No tienes que fingir que todo esta bien.",
-            "Tu corazon tambien merece descanso.",
-            "Hoy cuidate como cuidarias a alguien que amas.",
+            "No pasa nada si hoy solo sobrevives al día.",
+            "Estoy orgulloso de ti, incluso en días difíciles.",
+            "Respira conmigo: entra calma, sale presión.",
+            "No tienes que fingir que todo está bien.",
+            "Tu corazón también merece descanso.",
+            "Hoy cuídate como cuidarías a alguien que amas.",
             "Si el mundo se siente mucho, vamos por partes.",
-            "No estas atrasada, estas haciendo lo que puedes.",
-            "Te abrazo desde aqui, sin apurarte.",
-            "Manana puede sentirse mas ligero.",
-            "Lo dificil tambien pasa, aunque tarde.",
-            "No eres menos por tener un mal dia.",
+            "No estás atrasada, estás haciendo lo que puedes.",
+            "Te abrazo desde aquí, sin apurarte.",
+            "Mañana puede sentirse más ligero.",
+            "Lo difícil también pasa, aunque tarde.",
+            "No eres menos por tener un mal día.",
             "Estoy contigo en lo bonito y en lo pesado.",
-            "Hoy mereces paciencia, no presion.",
-            "Haz lo minimo necesario y descansa.",
+            "Hoy mereces paciencia, no presión.",
+            "Haz lo mínimo necesario y descansa.",
             "Tu paz vale mucho.",
-            "Aqui tienes un lugar seguro conmigo.",
+            "Aquí tienes un lugar seguro conmigo.",
             "Aunque hoy no puedas con todo, puedes conmigo cerquita.",
             "Hoy vamos poquito a poquito.",
-            "Si el dia pesa, yo me quedo cerquita.",
-            "No estas sola, Alexita.",
-            "Primero calma, luego lo demas.",
+            "Si el día pesa, yo me quedo cerquita.",
+            "No estás sola, Alexita.",
+            "Primero calma, luego lo demás.",
             "Te abrazo con paciencia.",
-            "Hoy tambien eres suficiente."
+            "Hoy también eres suficiente."
     };
 
     public static final String[] DAILY_DANCE_MOVES = {
             "pasito feliz",
             "vuelta chiquita",
             "palmas suaves",
-            "bailecito timido",
+            "bailecito tímido",
             "cantadita bonita",
-            "saltito de alegria",
-            "corazon al ritmo"
+            "saltito de alegría",
+            "corazón al ritmo"
     };
 
     public static final String[] DAILY_DANCE_DETAILS = {
             "El pajarito canta: la la la.",
             "Dedicada para Alexita.",
-            "Manana toca otro ritmo."
+            "Mañana toca otro ritmo."
     };
 
     public static final String[] WEEKLY_SECRETS = {
             "Esta semana: una foto, una notita y un abrazo pendiente.",
             "Reto bonito: elegir una cita chiquita y hacerla sin prisa.",
-            "Recordatorio secreto: lo nuestro tambien se cuida con detalles pequenos.",
+            "Recordatorio secreto: lo nuestro también se cuida con detalles pequeños.",
             "Sorpresa semanal: dile algo bonito a tu yo cansado.",
-            "Plan de la semana: guardar un recuerdo nuevo en la galeria.",
+            "Plan de la semana: guardar un recuerdo nuevo en la galería.",
             "Mensaje escondido: gracias por ser parte de esta historia.",
             "Esta semana merece una sonrisa tranquila."
     };
@@ -198,4 +198,10 @@ public final class Content {
 
     public static final String YES_MESSAGE =
             "Gracias por decir que sí, Alexita. Prometo cuidarte bonito, con hechos y detalles.";
+
+    public static final String ANNIVERSARY_MESSAGE =
+            "Muchas gracias por todo esto. Desde el primer hola, la primera vez que nos desvelamos, la primera vez que nos vimos, que salimos... gracias por todo. Nunca imaginé que pasara algo así entre los dos.\n\n"
+                    + "Hoy cumplimos el primer mes de esta relación de ser novios y no solo un amigo o un desconocido. Créeme que te quiero de la forma más sincera, mi niña bonita, Alexitaaa jaja.\n\n"
+                    + "Te amo y es verdad, siempre te lo digo de corazón, mi amor. Quiero que esto nunca termine, solo te quiero hacer feliz. Muchas gracias en verdad, tú me hiciste sentir eso que ya no sentía desde hace tiempo.\n\n"
+                    + "Te mando un fuerte abrazo, amor mío. ¡Te amooooooo, vida mía!";
 }

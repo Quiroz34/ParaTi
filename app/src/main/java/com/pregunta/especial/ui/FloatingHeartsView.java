@@ -3,9 +3,11 @@ package com.pregunta.especial.ui;
 import android.content.Context;
 import android.graphics.Canvas;
 import android.graphics.Color;
+import android.graphics.LinearGradient;
 import android.graphics.Paint;
 import android.graphics.Path;
-import android.graphics.RectF;
+import android.graphics.RadialGradient;
+import android.graphics.Shader;
 import android.view.View;
 
 import java.util.Random;
@@ -13,156 +15,162 @@ import java.util.Random;
 public class FloatingHeartsView extends View {
     private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Random random = new Random(17);
-    private final float[] xs = new float[20];
-    private final float[] ys = new float[20];
-    private final float[] sizes = new float[20];
-    private final int[] colors = new int[20];
-    private final float[] blades = new float[60];
+    private final float[] pX = new float[35];
+    private final float[] pY = new float[35];
+    private final float[] pSpeed = new float[35];
+    private long startTime;
+    private boolean lilacTheme = false;
+
+    private LinearGradient skyGrad;
+    private RadialGradient sunGlow;
+    private final Path hillPath = new Path();
+    private final Path heartPath = new Path();
+    private final Path petalPath = new Path();
 
     public FloatingHeartsView(Context context) {
         super(context);
         paint.setDither(true);
         setWillNotDraw(false);
-        int[] palette = {AppColors.ROSE, AppColors.CORAL, AppColors.GOLD};
-        for (int i = 0; i < xs.length; i++) {
-            xs[i] = random.nextFloat();
-            ys[i] = 0.12f + random.nextFloat() * 0.62f;
-            sizes[i] = 7 + random.nextInt(14);
-            colors[i] = palette[random.nextInt(palette.length)];
+        startTime = System.currentTimeMillis();
+        for (int i = 0; i < pX.length; i++) {
+            pX[i] = random.nextFloat();
+            pY[i] = random.nextFloat();
+            pSpeed[i] = 0.02f + random.nextFloat() * 0.05f;
         }
-        for (int i = 0; i < blades.length; i++) blades[i] = random.nextFloat();
+    }
+
+    public void setLilacTheme(boolean lilac) {
+        this.lilacTheme = lilac;
+        invalidate();
+    }
+
+    @Override
+    protected void onSizeChanged(int w, int h, int oldw, int oldh) {
+        super.onSizeChanged(w, h, oldw, oldh);
+        if (w > 0 && h > 0) {
+            skyGrad = new LinearGradient(0, 0, 0, h,
+                    new int[]{Color.rgb(255, 230, 240), Color.rgb(220, 240, 255)}, null, Shader.TileMode.CLAMP);
+            
+            float sunX = w * 0.85f;
+            float sunY = h * 0.12f;
+            sunGlow = new RadialGradient(sunX, sunY, dp(100),
+                    new int[]{Color.argb(120, 255, 245, 200), Color.TRANSPARENT}, null, Shader.TileMode.CLAMP);
+        }
     }
 
     @Override
     protected void onDraw(Canvas canvas) {
         super.onDraw(canvas);
-        // This view covers the whole window. Keep it static so interactions do not
-        // continuously redraw every pixel of the screen behind the UI.
-        float t = 0f;
-        canvas.drawColor(Color.rgb(255, 252, 246));
+        int w = getWidth();
+        int h = getHeight();
+        if (w <= 0 || h <= 0) return;
+        float t = (System.currentTimeMillis() - startTime) / 1000f;
 
+        // 1. Deep Gradient Sky
+        if (skyGrad != null) {
+            paint.setShader(skyGrad);
+            canvas.drawRect(0, 0, w, h, paint);
+            paint.setShader(null);
+        }
+
+        // 2. Realistic Glowing Sun
+        float sunX = w * 0.85f;
+        float sunY = h * 0.12f;
+        if (sunGlow != null) {
+            paint.setShader(sunGlow);
+            canvas.drawCircle(sunX, sunY, dp(100), paint);
+            paint.setShader(null);
+        }
+        
+        paint.setColor(Color.WHITE);
+        paint.setAlpha(220);
+        canvas.drawCircle(sunX, sunY, dp(28), paint);
+
+        // 3. Layered Hills (Depth)
+        drawHill(canvas, h * 0.70f, h * 0.08f, Color.rgb(230, 250, 220), 0.3f, t);
+        drawHill(canvas, h * 0.80f, h * 0.12f, Color.rgb(210, 240, 210), 0.6f, t);
+        drawHill(canvas, h * 0.88f, h * 0.15f, Color.rgb(180, 225, 175), 1.0f, t);
+
+        // 4. Magic Particles (Floating light)
         paint.setStyle(Paint.Style.FILL);
-        paint.setColor(Color.rgb(255, 236, 206));
-        canvas.drawCircle(getWidth() * 0.84f, getHeight() * 0.10f, dp(28), paint);
-        paint.setColor(Color.rgb(255, 246, 228));
-        canvas.drawCircle(getWidth() * 0.84f, getHeight() * 0.10f, dp(18), paint);
-        paint.setStyle(Paint.Style.STROKE);
-        paint.setStrokeWidth(dp(2));
-        paint.setColor(Color.argb(70, 178, 139, 80));
-        canvas.drawCircle(getWidth() * 0.84f, getHeight() * 0.10f, dp(29), paint);
+        for (int i = 0; i < pX.length; i++) {
+            float x = (pX[i] * w + (float) Math.sin(t * 0.3f + i) * dp(40)) % w;
+            float y = (pY[i] * h - (t * pSpeed[i] * h * 0.15f)) % h;
+            if (y < 0) y += h;
 
-        paint.setColor(Color.argb(65, 255, 203, 216));
-        canvas.drawOval(new RectF(-dp(42), getHeight() * 0.10f, getWidth() * 0.58f, getHeight() * 0.35f), paint);
-        paint.setColor(Color.argb(58, 205, 238, 231));
-        canvas.drawOval(new RectF(getWidth() * 0.42f, getHeight() * 0.18f, getWidth() + dp(48), getHeight() * 0.43f), paint);
+            paint.setColor(Color.WHITE);
+            paint.setAlpha(40 + (int)(Math.sin(t * 2 + i) * 30));
+            canvas.drawCircle(x, y, dp(2 + i % 2), paint);
+            
+            // Halo
+            paint.setAlpha(15);
+            canvas.drawCircle(x, y, dp(7), paint);
+        }
 
+        // 5. Soft Premium Hearts or Petals
+        for (int i = 0; i < 4; i++) {
+            float hx = (0.2f + i * 0.2f) * w + (float)Math.sin(t * 0.5f + i) * dp(15);
+            float hy = (0.7f + (i % 2) * 0.05f) * h + (float)Math.cos(t * 0.4f + i) * dp(20);
+            if (lilacTheme) {
+                drawLilacPetal(canvas, hx, hy, dp(15 + i));
+            } else {
+                drawJellyHeart(canvas, hx, hy, dp(15 + i), AppColors.ROSE);
+            }
+        }
+        
+        postInvalidateDelayed(32);
+    }
+
+    private void drawLilacPetal(Canvas canvas, float x, float y, float size) {
+        petalPath.reset();
+        petalPath.moveTo(x, y - size);
+        petalPath.cubicTo(x + size, y - size, x + size, y + size, x, y + size);
+        petalPath.cubicTo(x - size, y + size, x - size, y - size, x, y - size);
+        petalPath.close();
         paint.setStyle(Paint.Style.FILL);
-        paint.setColor(Color.rgb(239, 248, 222));
-        Path hill = new Path();
-        hill.moveTo(0, getHeight() * 0.76f);
-        hill.cubicTo(getWidth() * 0.25f, getHeight() * 0.66f, getWidth() * 0.55f, getHeight() * 0.88f, getWidth(), getHeight() * 0.72f);
-        hill.lineTo(getWidth(), getHeight());
-        hill.lineTo(0, getHeight());
-        hill.close();
-        canvas.drawPath(hill, paint);
-
-        paint.setStyle(Paint.Style.STROKE);
-        paint.setStrokeCap(Paint.Cap.ROUND);
-        paint.setStrokeWidth(dp(2));
-        paint.setColor(Color.argb(58, 87, 139, 61));
-        for (int i = 0; i < 5; i++) {
-            float y = getHeight() * (0.80f + i * 0.035f);
-            canvas.drawLine(dp(16 + i * 10), y, getWidth() - dp(24 + i * 8), y + dp((i % 2) - 1), paint);
-        }
-
-        paint.setStyle(Paint.Style.STROKE);
-        paint.setStrokeWidth(dp(2));
-        paint.setStrokeCap(Paint.Cap.ROUND);
-        paint.setColor(Color.rgb(95, 145, 58));
-        for (int i = 0; i < blades.length; i++) {
-            float x = blades[i] * getWidth();
-            float base = getHeight() * (0.77f + (i % 4) * 0.045f);
-            float h = dp(12 + (i % 5) * 5);
-            canvas.drawLine(x, base, x + dp((i % 3) - 1) * 4, base - h, paint);
-        }
-
-        for (int i = 0; i < xs.length; i++) {
-            float drift = (float) Math.sin(t * 0.7f + i) * dp(5);
-            float bob = (float) Math.cos(t * 0.55f + i * 1.7f) * dp(4);
-            drawFlower(canvas, xs[i] * getWidth() + drift, ys[i] * getHeight() + bob, sizes[i], colors[i]);
-        }
-
-        paint.setStyle(Paint.Style.FILL);
-        paint.setColor(Color.argb(58, 201, 59, 99));
-        for (int i = 0; i < 10; i++) {
-            float x = ((i * 0.137f + t * 0.018f) % 1f) * getWidth();
-            float y = (0.10f + ((i * 0.097f + t * 0.025f) % 0.56f)) * getHeight();
-            drawTinyHeart(canvas, x, y, dp(4));
-        }
-
-        paint.setStyle(Paint.Style.STROKE);
-        paint.setStrokeWidth(dp(2));
-        paint.setColor(Color.rgb(82, 72, 62));
-        paint.setAlpha(68);
-        canvas.drawArc(new RectF(getWidth() * 0.20f, getHeight() * 0.81f, getWidth() * 0.78f, getHeight() * 1.10f), 200, 118, false, paint);
+        paint.setColor(AppColors.LILAC);
+        paint.setAlpha(180);
+        canvas.drawPath(petalPath, paint);
         paint.setAlpha(255);
-
     }
 
-    private void drawFlower(Canvas canvas, float x, float y, float size, int color) {
-        paint.setStyle(Paint.Style.STROKE);
-        paint.setStrokeWidth(dp(2));
-        paint.setStrokeCap(Paint.Cap.ROUND);
-        paint.setColor(Color.rgb(75, 126, 62));
-        Path stem = new Path();
-        stem.moveTo(x, y + size);
-        stem.cubicTo(x - size * 0.35f, y + size * 1.35f, x + size * 0.10f, y + size * 1.85f, x - size * 0.35f, y + size * 2.3f);
-        canvas.drawPath(stem, paint);
+    private void drawHill(Canvas canvas, float topY, float height, int color, float parallax, float t) {
+        hillPath.reset();
+        int w = getWidth();
+        float offset = (float)Math.sin(t * 0.2f * parallax) * dp(10);
+        
+        hillPath.moveTo(0, getHeight());
+        hillPath.lineTo(0, topY);
+        hillPath.cubicTo(w * 0.3f, topY - height + offset, w * 0.7f, topY + height * 0.5f - offset, w, topY - height * 0.2f);
+        hillPath.lineTo(w, getHeight());
+        hillPath.close();
 
         paint.setStyle(Paint.Style.FILL);
         paint.setColor(color);
-        for (int i = 0; i < 5; i++) {
-            float a = 72f * i;
-            double radians = Math.toRadians(a);
-            drawPetal(canvas, x + (float) Math.cos(radians) * size * 0.42f, y + (float) Math.sin(radians) * size * 0.42f, size * 0.25f, size * 0.52f, a + 90f, color);
-        }
-        paint.setColor(Color.rgb(53, 45, 45));
-        paint.setStyle(Paint.Style.STROKE);
-        paint.setStrokeWidth(dp(2));
-        canvas.drawCircle(x, y, size * 0.78f, paint);
-        paint.setStyle(Paint.Style.FILL);
-        paint.setColor(Color.rgb(255, 226, 119));
-        canvas.drawCircle(x, y, size * 0.28f, paint);
-        paint.setColor(Color.argb(88, 255, 255, 255));
-        canvas.drawCircle(x - size * 0.10f, y - size * 0.12f, size * 0.10f, paint);
+        canvas.drawPath(hillPath, paint);
     }
 
-    private void drawPetal(Canvas canvas, float x, float y, float w, float h, float angle, int color) {
-        canvas.save();
-        canvas.rotate(angle, x, y);
+    private void drawJellyHeart(Canvas canvas, float x, float y, float size, int color) {
+        heartPath.reset();
+        heartPath.moveTo(x, y + size * 1.3f);
+        heartPath.cubicTo(x - size * 1.7f, y + size * 0.4f, x - size * 1.4f, y - size, x - size * 0.5f, y - size);
+        heartPath.cubicTo(x - size * 0.15f, y - size, x, y - size * 0.8f, x, y - size * 0.5f);
+        heartPath.cubicTo(x, y - size * 0.8f, x + size * 0.15f, y - size, x + size * 0.5f, y - size);
+        heartPath.cubicTo(x + size * 1.4f, y - size, x + size * 1.7f, y + size * 0.4f, x, y + size * 1.3f);
+        heartPath.close();
+
         paint.setStyle(Paint.Style.FILL);
         paint.setColor(color);
-        Path petal = new Path();
-        petal.moveTo(x, y - h);
-        petal.cubicTo(x - w, y - h * 0.55f, x - w * 0.8f, y + h * 0.35f, x, y + h);
-        petal.cubicTo(x + w * 0.8f, y + h * 0.35f, x + w, y - h * 0.55f, x, y - h);
-        petal.close();
-        canvas.drawPath(petal, paint);
-        canvas.restore();
+        canvas.drawPath(heartPath, paint);
+        
+        // Inner Glow
+        paint.setColor(Color.WHITE);
+        paint.setAlpha(80);
+        canvas.drawCircle(x - size * 0.4f, y - size * 0.4f, size * 0.3f, paint);
+        paint.setAlpha(255);
     }
 
-    private void drawTinyHeart(Canvas canvas, float x, float y, float size) {
-        Path heart = new Path();
-        heart.moveTo(x, y + size);
-        heart.cubicTo(x - size * 1.45f, y + size * 0.22f, x - size, y - size, x - size * 0.35f, y - size);
-        heart.cubicTo(x - size * 0.10f, y - size, x, y - size * 0.70f, x, y - size * 0.48f);
-        heart.cubicTo(x, y - size * 0.70f, x + size * 0.10f, y - size, x + size * 0.35f, y - size);
-        heart.cubicTo(x + size, y - size, x + size * 1.45f, y + size * 0.22f, x, y + size);
-        heart.close();
-        canvas.drawPath(heart, paint);
-    }
-
-    private int dp(int value) {
+    private int dp(float value) {
         return Math.round(value * getResources().getDisplayMetrics().density);
     }
 }

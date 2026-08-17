@@ -76,8 +76,29 @@ public class DoodleGardenView extends View {
             x += (float)Math.cos(Math.toRadians(angle)) * speed;
             y += (float)Math.sin(Math.toRadians(angle)) * speed;
             blink += dt * 3.5f;
-            if (x < 0) x = w; if (x > w) x = 0;
             if (y < 0) y = h; if (y > h) y = 0;
+        }
+    }
+
+    private static class FlowerInstance {
+        float x, y;
+        float depth; // 0 (front) to 1 (back)
+        int type;
+        int colorSeed;
+        float windPhase;
+        float flexibility;
+        float scale;
+
+        FlowerInstance(Random r, float fullW, float baseY, float density) {
+            this.x = r.nextFloat() * fullW;
+            this.depth = r.nextFloat();
+            // Y position depends on depth + terrain height
+            this.y = baseY; 
+            this.type = r.nextInt(4);
+            this.colorSeed = r.nextInt(4);
+            this.windPhase = r.nextFloat() * (float)Math.PI * 2;
+            this.flexibility = 0.7f + r.nextFloat() * 0.6f;
+            this.scale = 0.5f + (1f - depth) * 0.35f; // Flores un poco más pequeñas
         }
     }
 
@@ -136,10 +157,13 @@ public class DoodleGardenView extends View {
     private float visualDryFactor = -1f; // -1 significa que aún no se ha inicializado
     private int currentWmo = -1;
     private final List<Butterfly> butterflies = new ArrayList<>();
+    private final List<FlowerInstance> flowerInstances = new ArrayList<>();
     private float frogJump = 0f;
     private ValueAnimator frogAnimator;
     private final Path snowPath = new Path();
     private final Path clipPath = new Path();
+    private LinearGradient skyGradient;
+    private int lastSkyTop, lastSkyBottom;
 
     public void setLilacTheme(boolean lilac) {
         this.lilacTheme = lilac;
@@ -183,9 +207,6 @@ public class DoodleGardenView extends View {
     private boolean isScrolling = false;
     private static final float MAX_GARDEN_WIDTH_FACTOR = 3.0f; 
 
-    private final List<Integer> flowerTypes = new ArrayList<>();
-    private final List<Integer> flowerColorSeeds = new ArrayList<>();
-
     public DoodleGardenView(Context context) {
         super(context);
         paint.setDither(true);
@@ -199,10 +220,18 @@ public class DoodleGardenView extends View {
         for(int i=0; i<15; i++) fallingLeaves.add(new float[]{syncRandom.nextFloat(), syncRandom.nextFloat(), 0.1f + syncRandom.nextFloat() * 0.2f, syncRandom.nextFloat() * 360f});
         for(int i=0; i<20; i++) springPetals.add(new float[]{syncRandom.nextFloat(), syncRandom.nextFloat(), 0.15f + syncRandom.nextFloat() * 0.2f, syncRandom.nextFloat() * 360f});
         
+        // Initializing 60 unique flower instances scattered naturally
+        // Using a temporary width and baseY to generate initial layout
+        // (Will be refined in onDraw if needed)
+        float tempW = dpStatic(300) * MAX_GARDEN_WIDTH_FACTOR;
+        float tempBaseY = dpStatic(135);
         for(int i=0; i<60; i++) {
-            flowerTypes.add(syncRandom.nextInt(4));
-            flowerColorSeeds.add(syncRandom.nextInt(4));
+            flowerInstances.add(new FlowerInstance(syncRandom, tempW, tempBaseY, 1f));
         }
+    }
+
+    private static float dpStatic(float dp) {
+        return dp * android.content.res.Resources.getSystem().getDisplayMetrics().density;
     }
 
     public void setGardenListener(GardenListener listener) {
@@ -496,70 +525,63 @@ public class DoodleGardenView extends View {
         canvas.save();
         canvas.translate(-scrollX, 0);
         
+        float fullW = getWidth() * MAX_GARDEN_WIDTH_FACTOR;
         drawRiver(canvas, baseY);
 
+        // --- 1. DIBUJAR FLORES (BASE FIJA PARA ANCLAJE) ---
+        int[] colors = seasonFlowerColors();
+        int totalToDraw = (int) (visualGrowthDays / 4) + 1;
+        totalToDraw = Math.min(flowerInstances.size(), totalToDraw);
+        
+        for (int i = 0; i < totalToDraw; i++) {
+            FlowerInstance f = flowerInstances.get(i);
+            float py = getGroundY(f.x, fullW, baseY);
+            
+            // Inclinación elástica (Viento independiente)
+            float swayAngle = (float) Math.sin(totalT * 1.3f * f.flexibility + f.windPhase) * 10f * f.flexibility;
+            float growth = Math.max(0, Math.min(4, visualGrowthDays - (i * 4)));
+            
+            canvas.save();
+            canvas.translate(f.x, py + dp(2)); // Base enterrada
+            canvas.scale(f.scale, f.scale);
+            canvas.rotate(swayAngle); 
+            drawVariedPlant(canvas, 0, 0, colors[f.colorSeed % colors.length], growth, f.type);
+            canvas.restore();
+            
+            // Posición para las abejas
+            float plantH = (growth/4f * (f.type == 1 ? dp(42) : dp(28)));
+            flowerX[i] = f.x + (float)Math.sin(Math.toRadians(-swayAngle)) * plantH; 
+            flowerY[i] = (py + dp(2)) - (float)Math.cos(Math.toRadians(swayAngle)) * plantH;
+        }
+
+        // --- 2. DIBUJAR EL PASTO (ENCIMA DE LAS RAÍCES PARA ANCLAJE) ---
         paint.setStyle(Paint.Style.FILL);
         int normalColor = seasonGroundColor(weights);
-        if (night) normalColor = darken(normalColor); // Oscurecer suelo de noche
+        if (night) normalColor = darken(normalColor);
         int dryColor = Color.rgb(200, 160, 100);
         if (night) dryColor = darken(dryColor);
         paint.setColor(interpolateColor(normalColor, dryColor, visualDryFactor));
         
-        float fullW = getWidth() * MAX_GARDEN_WIDTH_FACTOR;
         groundPath.reset();
         groundPath.moveTo(0, baseY);
-        // Colinas más pronunciadas para que se note el anclaje
         for(int i=1; i<=10; i++) {
             float segmentW = fullW / 10f;
             float x = i * segmentW;
             float h = (i % 2 == 0) ? dp(25) : -dp(20); 
             groundPath.quadTo(x - segmentW/2f, baseY + h, x, baseY);
         }
-        groundPath.lineTo(fullW, getHeight() + dp(20)); groundPath.lineTo(0, getHeight() + dp(20)); groundPath.close();
+        groundPath.lineTo(fullW, getHeight() + dp(40)); groundPath.lineTo(0, getHeight() + dp(40)); groundPath.close();
         canvas.drawPath(groundPath, paint);
 
         drawDetailedDecorations(canvas, baseY, weights);
         drawGroundDetails(canvas, fullW, baseY, weights);
 
-        int[] colors = seasonFlowerColors();
-        int totalPlants = (int) (visualGrowthDays / 4) + 1;
-        totalPlants = Math.min(60, totalPlants);
-        float gap = dp(42);
-        
-        for (int i = 0; i < totalPlants; i++) {
-            // Capas de profundidad (pares atrás, impares adelante)
-            boolean isBack = (i % 2 == 0);
-            float depthY = isBack ? -dp(8) : dp(5);
-            
-            // Posición X con desorden orgánico mayor
-            float px = dp(60) + gap * i + (float)Math.cos(i * 2.5f) * dp(18);
-            
-            // Altura exacta del suelo + offset de profundidad
-            float py = getGroundY(px, fullW, baseY) + depthY;
-            
-            // Viento independiente (Inclinación asíncrona)
-            // Cada flor tiene su propia frecuencia y fase
-            float swayFreq = 1.0f + (float)Math.sin(i) * 0.3f;
-            float swayAngle = (float) Math.sin(totalT * swayFreq + i * 1.5f) * dp(6f);
-            
-            float plantGrowth = Math.max(0, Math.min(4, visualGrowthDays - (i * 4)));
-            
-            flowerX[i] = px; flowerY[i] = py;
-            int type = flowerTypes.get(i % flowerTypes.size());
-            int colorSeed = flowerColorSeeds.get(i % flowerColorSeeds.size());
-            
-            canvas.save();
-            // Escala según profundidad
-            float scale = isBack ? 0.85f : 1.1f;
-            canvas.scale(scale, scale, px, py);
-            
-            // Dibujamos la planta pasándole el ángulo de inclinación del viento
-            drawVariedPlant(canvas, px, py, colors[colorSeed % colors.length], plantGrowth, type, swayAngle);
-            canvas.restore();
-        }
-        
         updateAndDrawBees(canvas, flowerX, flowerY, visualGrowthDays > 0, dt);
-        canvas.restore();
+        drawRain(canvas, dt);
+        drawSeasonalParticles(canvas, dt, totalT, weights);
+        if (night && weatherIntensity < 0.3f) drawFireflies(canvas, dt);
+
+        canvas.restore(); // Restaurar traslación de scroll
 
         if (!previewMode) {
             float finalCanX = canX * (1f - storageFactor) + (-dp(110) * storageFactor);
@@ -576,12 +598,11 @@ public class DoodleGardenView extends View {
             drawPremiumDroplets(canvas, finalCanX, finalCanY);
         }
         
-        drawRain(canvas, dt);
-        drawSeasonalParticles(canvas, dt, totalT, weights);
-        if (night && weatherIntensity < 0.3f) drawFireflies(canvas, dt);
-
-        canvas.restore(); // End clipping
+        drawFlowerCounter(canvas);
+        
+        canvas.restore(); // Restaurar recorte
         postInvalidateDelayed(32);
+
     }
 
     private void drawParallaxMountains(Canvas canvas, float[] weights, float baseY) {
@@ -729,7 +750,7 @@ public class DoodleGardenView extends View {
         }
     }
 
-    private void drawVariedPlant(Canvas canvas, float x, float y, int color, float growth, int type, float windX) {
+    private void drawVariedPlant(Canvas canvas, float x, float y, int color, float growth, int type) {
         if (growth <= 0.1f) {
             paint.setStyle(Paint.Style.FILL); paint.setColor(Color.rgb(110, 85, 50));
             rectF.set(x - dp(6), y - dp(2), x + dp(6), y + dp(5));
@@ -737,28 +758,23 @@ public class DoodleGardenView extends View {
         }
         int stemColor = dry ? Color.rgb(120, 100, 60) : (night ? Color.rgb(40, 80, 35) : Color.rgb(80, 140, 70));
         paint.setColor(stemColor);
-        float h = (growth/4f * (type == 1 ? dp(42) : dp(28))) * (night ? 0.85f : 1f); 
-        
-        // Base fija en (x, y+dp(3)), el tope se mueve con windX
-        float topX = x + windX;
-        float topY = y + dp(3) - h;
+        float h = (growth/4f * (type == 1 ? dp(42) : dp(28))); 
         
         paint.setStrokeWidth(dp(4)); 
-        canvas.drawLine(x, y + dp(3), topX, topY, paint);
+        canvas.drawLine(x, y, x, y - h, paint);
         
         if (growth > 1.2f) {
             float f = Math.min(1f, (growth-1.2f)/2.8f);
             switch (type) {
-                case 1: drawSunflower(canvas, topX, topY, f); break;
-                case 2: drawTulip(canvas, topX, topY, color, f); break;
-                case 3: drawLavender(canvas, topX, topY, f); break;
-                default: drawPremiumBloom(canvas, topX, topY, color, f); break;
+                case 1: drawSunflower(canvas, x, y - h, f); break;
+                case 2: drawTulip(canvas, x, y - h, color, f); break;
+                case 3: drawLavender(canvas, x, y - h, f); break;
+                default: drawPremiumBloom(canvas, x, y - h, color, f); break;
             }
         }
         if (growth > 1.5f) {
             float leafF = Math.min(1f, (growth - 1.5f) / 0.8f);
-            // Las hojas también se dibujan en el tallo inclinado
-            drawPremiumLeaves(canvas, x + windX * 0.4f, y - dp(4), leafF, stemColor);
+            drawPremiumLeaves(canvas, x, y - h * 0.4f, leafF, stemColor);
         }
     }
 
@@ -1150,6 +1166,38 @@ public class DoodleGardenView extends View {
         if (lilacTheme) return new int[]{AppColors.LILAC, AppColors.LILAC_LIGHT, AppColors.GOLD, Color.rgb(200, 180, 255)};
         return new int[]{AppColors.ROSE, AppColors.CORAL, AppColors.GOLD, Color.rgb(255, 120, 150)}; 
     }
+
+    private void drawFlowerCounter(Canvas canvas) {
+        int fullFlowers = (int) (visualGrowthDays / 4);
+        String stageEmoji = "";
+        int stage = (int)(visualGrowthDays % 4);
+        if (stage == 1) stageEmoji = "🌱";
+        else if (stage == 2) stageEmoji = "🌿";
+        else if (stage == 3) stageEmoji = "🌷";
+        
+        String text = "Flores: " + fullFlowers + " " + stageEmoji;
+        
+        paint.setTextSize(dp(14f));
+        paint.setTypeface(android.graphics.Typeface.create("sans-serif-rounded", android.graphics.Typeface.BOLD));
+        float textWidth = paint.measureText(text);
+        float padding = dp(12);
+        float w = textWidth + padding * 2;
+        float h = dp(32);
+        
+        float x = getWidth() - w - dp(16);
+        float y = dp(16);
+        
+        // Background Pill (Glass style)
+        rectF.set(x, y, x + w, y + h);
+        paint.setStyle(Paint.Style.FILL);
+        paint.setColor(Color.argb(160, 255, 255, 255));
+        canvas.drawRoundRect(rectF, h/2f, h/2f, paint);
+        
+        // Text
+        paint.setColor(AppColors.TEAL);
+        canvas.drawText(text, x + padding, y + h/2f + dp(5), paint);
+    }
+
     private int dp(int value) { return Math.round(value * getResources().getDisplayMetrics().density); }
     private float dp(float value) { return value * getResources().getDisplayMetrics().density; }
     private int darken(int color) { float[] hsv = new float[3]; Color.colorToHSV(color, hsv); hsv[2] *= 0.75f; return Color.HSVToColor(hsv); }

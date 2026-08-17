@@ -128,6 +128,7 @@ public class MainActivity extends Activity {
     private final ExecutorService photoSaver = Executors.newSingleThreadExecutor();
     private android.media.MediaPlayer backgroundMusic;
     private View currentScreen;
+    private final List<LinearLayout> tabSubHistory = new ArrayList<>();
     private DoodleGardenView activeGardenView;
     private int realWmoCode = -1;
     private boolean realIsDay = true;
@@ -275,6 +276,11 @@ public class MainActivity extends Activity {
     }
 
     private void handleBack() {
+        if (!tabSubHistory.isEmpty()) {
+            LinearLayout prev = tabSubHistory.remove(tabSubHistory.size() - 1);
+            setScene(prev, false);
+            return;
+        }
         if (!screenHistory.isEmpty()) {
             currentScreen = screenHistory.remove(screenHistory.size() - 1);
             setContentView(currentScreen);
@@ -661,7 +667,7 @@ public class MainActivity extends Activity {
             }
             lockInput = "";
             if (lockDisplay != null) {
-                lockDisplay.setText("intenta otra vez");
+                lockDisplay.setText("código incorrecto");
                 Animations.shake(lockDisplay);
                 lockDisplay.postDelayed(this::updateLockDisplay, 700);
             }
@@ -774,7 +780,7 @@ public class MainActivity extends Activity {
             }
             lockInput = "";
             if (lockDisplay != null) {
-                lockDisplay.setText("codigo incorrecto");
+                lockDisplay.setText("código incorrecto");
                 Animations.shake(lockDisplay);
                 lockDisplay.postDelayed(this::updateLockDisplay, 700);
             }
@@ -1044,7 +1050,7 @@ public class MainActivity extends Activity {
         hBarLP.setMargins(margin, 0, margin, 0);
         windowContainer.addView(hBar, hBarLP);
 
-        TextView gardenStatus = text(isNightTime() ? "El jardin descansa bajo la luna." : "El jardin brilla con el sol.", 14, true, TEAL);
+        TextView gardenStatus = text(isNightTime() ? "El jardín descansa bajo la luna." : "El jardín brilla con el sol.", 14, true, TEAL);
         gardenStatus.setGravity(Gravity.CENTER);
         gardenStatus.setPadding(0, dp(12), 0, 0);
         content.addView(gardenStatus, matchWrap());
@@ -1054,7 +1060,7 @@ public class MainActivity extends Activity {
         actions.setPadding(0, dp(16), 0, dp(16));
         content.addView(actions, matchWrap());
 
-        Button water = primaryButton("Regar Jardin 💧");
+        Button water = primaryButton("Regar Jardín 💧");
         water.setOnClickListener(v -> waterGarden());
         actions.addView(water, buttonParams());
 
@@ -1063,13 +1069,13 @@ public class MainActivity extends Activity {
         actions.addView(note, buttonParams());
 
         // Extras Section (Modern List)
-        TextView extrasTitle = text("Mas detalles", 20, true, INK);
+        TextView extrasTitle = text("Más detalles", 20, true, INK);
         extrasTitle.setPadding(dp(4), dp(8), 0, dp(12));
         content.addView(extrasTitle, matchWrap());
 
         content.addView(extraItem("Citas Aleatorias", "✨ Ideas para nosotros", () -> showDates()));
         content.addView(extraItem("Logros y Progreso", "🏆 Nuestro camino", () -> showAchievements()));
-        content.addView(extraItem("Para un mal dia", "🧸 Apoyo y carino", () -> showBadDay(days)));
+        content.addView(extraItem("Para un mal día", "🧸 Apoyo y cariño", () -> showBadDay(days)));
         content.addView(extraItem("Minijuegos", "🎮 Volver a jugar", () -> showCards()));
 
         setScene(content);
@@ -1114,11 +1120,11 @@ public class MainActivity extends Activity {
         DoodleMascotView hearts = new DoodleMascotView(this, DoodleMascotView.HEARTS);
         panel.addView(hearts, matchWrap());
 
-        TextView title = text("Yo tambien te quiero", 30, true, ROSE);
+        TextView title = text("Yo también te quiero", 30, true, ROSE);
         title.setGravity(Gravity.CENTER);
         panel.addView(title, matchWrap());
 
-        TextView body = text("Hoy tambien te elegiria.", 19, true, INK);
+        TextView body = text("Hoy también te elegiría.", 19, true, INK);
         body.setGravity(Gravity.CENTER);
         LinearLayout.LayoutParams bodyParams = matchWrap();
         bodyParams.setMargins(0, dp(16), 0, dp(12));
@@ -1170,7 +1176,12 @@ public class MainActivity extends Activity {
         LinearLayout content = baseContent();
         content.setGravity(Gravity.CENTER);
 
-        LinearLayout panel = mainPanel(Color.rgb(245, 252, 245), TEAL);
+        LinearLayout panel = new LinearLayout(this);
+        panel.setOrientation(LinearLayout.VERTICAL);
+        panel.setGravity(Gravity.CENTER_HORIZONTAL);
+        panel.setPadding(dp(20), dp(22), dp(20), dp(20));
+        panel.setBackground(ui.glassCard(32));
+        panel.setElevation(dp(8));
         content.addView(panel, matchWrap());
 
         DoodleMascotView mascot = new DoodleMascotView(this, mascotType);
@@ -1184,7 +1195,7 @@ public class MainActivity extends Activity {
             TextView row = text("  " + item, 17, true, INK);
             row.setGravity(Gravity.CENTER_VERTICAL);
             row.setPadding(dp(14), dp(11), dp(14), dp(11));
-            row.setBackground(ui.gradientRound(Color.rgb(255, 253, 248), Color.rgb(250, 255, 245), 0, 0, 20));
+            row.setBackground(ui.glassCard(20));
             LinearLayout.LayoutParams rowParams = matchWrap();
             rowParams.setMargins(0, dp(6), 0, dp(4));
             panel.addView(row, rowParams);
@@ -1251,7 +1262,7 @@ public class MainActivity extends Activity {
     private void showChest() {
         boolean secretFound = progress().getBoolean(KEY_SECRET_FOUND, false);
         String footer = secretFound
-                ? "Cofre abierto: aqui se guardan las cositas importantes."
+                ? "Cofre abierto: aquí se guardan las cositas importantes."
                 : "Falta abrir el mensaje secreto. Pista: toca 5 veces la ranita.";
         showListScreen("Cofre bonito", chestItems(), DoodleMascotView.LOCK, footer, "Sorpresa semanal", this::showWeeklySecret);
     }
@@ -1260,14 +1271,14 @@ public class MainActivity extends Activity {
         String[] songs = {
                 "Hoy toca cantar bajito.",
                 "Hoy toca bailar tantito.",
-                "Hoy toca una cancion tranquila.",
-                "Hoy toca una cancion alegre.",
+                "Hoy toca una canción tranquila.",
+                "Hoy toca una canción alegre.",
                 "Hoy toca una que de risa.",
                 "Hoy toca una para caminar.",
                 "Hoy toca una para pensar bonito."
         };
         int today = daysSince(0);
-        showListScreen("Playlist", dailyDanceItems(today), DoodleMascotView.BIRD, "Pista del dia: " + pickDaily(songs, today), "Volver a bailar", this::showPlaylist);
+        showListScreen("Playlist", dailyDanceItems(today), DoodleMascotView.BIRD, "Pista del día: " + pickDaily(songs, today), "Volver a bailar", this::showPlaylist);
     }
 
 
@@ -1416,7 +1427,7 @@ public class MainActivity extends Activity {
         tools.addView(favorites, buttonParams());
 
         if (memories.length() == 0) {
-            TextView empty = text("Todavia no hay fotos guardadas.", 17, false, INK);
+            TextView empty = text("Todavía no hay fotos guardadas.", 17, false, INK);
             empty.setGravity(Gravity.CENTER);
             empty.setPadding(dp(20), dp(50), dp(20), dp(50));
             content.addView(empty, matchWrap());
@@ -1671,7 +1682,7 @@ public class MainActivity extends Activity {
         panel.addView(title, matchWrap());
 
         if (memories.length() == 0) {
-            TextView empty = text("Cuando agregues fotos, aqui apareceran sus dias.", 17, true, INK);
+            TextView empty = text("Cuando agregues fotos, aquí aparecerán sus días.", 17, true, INK);
             empty.setGravity(Gravity.CENTER);
             panel.addView(empty, matchWrap());
         } else {
@@ -1682,7 +1693,7 @@ public class MainActivity extends Activity {
                 row.setGravity(Gravity.CENTER);
                 row.setLineSpacing(dp(5), 1.0f);
                 row.setPadding(dp(16), dp(12), dp(16), dp(12));
-                row.setBackground(ui.gradientRound(Color.WHITE, Color.rgb(250, 255, 250), 0, 0, 20));
+                row.setBackground(ui.glassCard(20));
                 LinearLayout.LayoutParams rowParams = matchWrap();
                 rowParams.setMargins(0, dp(6), 0, dp(6));
                 panel.addView(row, rowParams);
@@ -1935,7 +1946,7 @@ public class MainActivity extends Activity {
             }
             activeGardenView.setDry(false);
             activeGardenView.water();
-            status.setText(firstWaterToday ? "Listo. Hoy crecio un poquito mas." : "Un poquito mas de agua para que siga feliz.");
+            status.setText(firstWaterToday ? "Listo. Hoy creció un poquito más." : "Un poquito más de agua para que siga feliz.");
             water.setText("Regado por hoy");
             feedback(true);
         });
@@ -2217,22 +2228,22 @@ public class MainActivity extends Activity {
         int memories = memories().length();
         int favorites = favoriteMemoryCount();
         if (progress().getBoolean(KEY_SECRET_FOUND, false)) {
-            return new String[]{"Respuesta guardada", "Mensaje secreto abierto", "Recuerdos: " + memories, "Favoritos: " + favorites, "Jardin: " + gardenGrowthLabel()};
+            return new String[]{"Respuesta guardada", "Mensaje secreto abierto", "Recuerdos: " + memories, "Favoritos: " + favorites, "Jardín: " + gardenGrowthLabel()};
         }
         if (System.currentTimeMillis() >= 0) {
-            return new String[]{"Respuesta guardada", "Mensaje secreto cerrado", "Recuerdos: " + memories, "Favoritos: " + favorites, "Jardin: " + gardenGrowthLabel()};
+            return new String[]{"Respuesta guardada", "Mensaje secreto cerrado", "Recuerdos: " + memories, "Favoritos: " + favorites, "Jardín: " + gardenGrowthLabel()};
         }
         if (progress().getBoolean(KEY_SECRET_FOUND, false)) {
-            return new String[]{"Respuesta guardada", "Mensaje secreto abierto", "Jardin de Alexita", "Recuerdos bonitos"};
+            return new String[]{"Respuesta guardada", "Mensaje secreto abierto", "Jardín de Alexita", "Recuerdos bonitos"};
         }
-        return new String[]{"Respuesta guardada", "Mensaje secreto cerrado", "Jardin de Alexita", "Recuerdos bonitos"};
+        return new String[]{"Respuesta guardada", "Mensaje secreto cerrado", "Jardín de Alexita", "Recuerdos bonitos"};
     }
 
     private String[] achievementItems() {
         if (progress().getInt(KEY_GARDEN_BONUS, 0) > 0) {
-            return new String[]{"Primer si", "Primer dia", "Jardin regado", "Rinconcito abierto"};
+            return new String[]{"Primer sí", "Primer día", "Jardín regado", "Rinconcito abierto"};
         }
-        return new String[]{"Primer si", "Primer dia", "Jardin creciendo", "Rinconcito abierto"};
+        return new String[]{"Primer sí", "Primer día", "Jardín creciendo", "Rinconcito abierto"};
     }
 
     private void showAnniversarySurprise() {
@@ -2288,7 +2299,7 @@ public class MainActivity extends Activity {
         title.setGravity(Gravity.CENTER);
         header.addView(title, matchWrap());
 
-        content.addView(settingSectionTitle("Personalizacion"));
+        content.addView(settingSectionTitle("Personalización"));
         content.addView(settingRow("Nombre", partnerName(), "👤", this::promptPartnerName));
         content.addView(settingRow("Fecha de inicio", formatMemoryDate(startAt()), "📅", this::promptStartDate));
         
@@ -2307,7 +2318,7 @@ public class MainActivity extends Activity {
         }));
 
         boolean vibrationOn = progress().getBoolean(KEY_VIBRATION, true);
-        content.addView(settingRow("Vibracion", vibrationOn ? "Activada" : "Desactivada", "📳", () -> {
+        content.addView(settingRow("Vibración", vibrationOn ? "Activada" : "Desactivada", "📳", () -> {
             progress().edit().putBoolean(KEY_VIBRATION, !vibrationOn).apply();
             showSettings();
         }));
@@ -2470,11 +2481,11 @@ public class MainActivity extends Activity {
     }
 
     private void confirmRestartFirst() {
-        showConfirmDialog("Estas segura?", "Se va a borrar el progreso del juego.", "Si", this::confirmRestartSecond);
+        showConfirmDialog("¿Estás segura?", "Se va a borrar el progreso del juego.", "Sí", this::confirmRestartSecond);
     }
 
     private void confirmRestartSecond() {
-        showConfirmDialog("Ultima confirmacion", "Segura, segura? Esta accion no se puede deshacer.", "Si, reiniciar", () -> {
+        showConfirmDialog("Última confirmación", "¿Segura, segura? Esta acción no se puede deshacer.", "Sí, reiniciar", () -> {
                     String album = progress().getString(KEY_MEMORIES, "[]");
                     String albumBackup = progress().getString(KEY_MEMORIES_BACKUP, album);
                     progress().edit().clear()
@@ -2603,7 +2614,20 @@ public class MainActivity extends Activity {
     }
 
     private void setScene(LinearLayout content) {
+        setScene(content, true);
+    }
+
+    private void setScene(LinearLayout content, boolean addToHistory) {
         if (activeTab != -1 && contentContainer != null) {
+            if (addToHistory && contentContainer.getChildCount() > 0) {
+                View current = contentContainer.getChildAt(0);
+                if (current instanceof ScrollView) {
+                    View inner = ((ScrollView) current).getChildAt(0);
+                    if (inner != content && inner instanceof LinearLayout) {
+                        tabSubHistory.add((LinearLayout) inner);
+                    }
+                }
+            }
             contentContainer.removeAllViews();
             ScrollView scroll = new ScrollView(this);
             scroll.setFillViewport(true);
@@ -2690,6 +2714,7 @@ public class MainActivity extends Activity {
     private void switchTab(int index) {
         if (activeTab == index) return;
         activeTab = index;
+        tabSubHistory.clear();
         
         // Update selection visual
         for (int i = 0; i < 4; i++) {
